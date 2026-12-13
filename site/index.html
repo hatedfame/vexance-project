@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ru" data-type="software" data-radius="soft" data-buttons="solid" data-motion data-tone="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vexance: клиент Minecraft на Fabric 1.21.11</title>
+<meta name="description" content="Vexance: бесплатный клиент Minecraft на Fabric 1.21.11. ClickGUI со стеклянными панелями, 61 модуль в 7 категориях, HUD поверх мира и IRC.">
+<meta name="theme-color" content="#05070A">
+<meta name="color-scheme" content="dark">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vexance: клиент Minecraft на Fabric 1.21.11">
+<meta property="og:description" content="ClickGUI со стеклянными панелями, 61 модуль в 7 категориях и HUD поверх мира. Бесплатный клиент на Fabric.">
+<meta property="og:image" content="assets/img/screenshot-clickgui.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>
+try {
+  var siteAccent = localStorage.getItem("vexance-site-accent");
+  if (siteAccent) {
+    document.documentElement.style.setProperty("--p-accent", siteAccent);
+    document.documentElement.style.setProperty("--p-action", siteAccent);
+  }
+} catch (error) {}
+</script>
+</head>
+<body>
+<!-- type: software. deal: hero split, nav plain, close type, footer columns, buttons solid, mark client logo. moment: word-highlight in #principle. -->
+<header class="nav">
+  <a class="skip-link" href="#top" aria-label="К содержанию, skip to content">К содержанию</a>
+  <div class="wrap nav__bar">
+    <a class="nav__logo" href="#top" aria-label="Vexance, на главную">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span>Vexance</span>
+    </a>
+    <nav class="nav__links" aria-label="Разделы">
+      <div class="nav__item"><a class="nav__link" href="#modules">Модули</a></div>
+      <div class="nav__item"><a class="nav__link" href="#hud">HUD</a></div>
+      <div class="nav__item"><a class="nav__link" href="#irc">IRC</a></div>
+      <div class="nav__item"><a class="nav__link" href="devlog.html">Девлог</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://t.me/vexancedlc" target="_blank" rel="noopener">Клиент</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Меню">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text hero__grid grid">
+        <div class="hero__text span-6">
+          <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Бесплатный и открытый</p>
+          <h1 id="hero-h">Vexance: клиент Minecraft на Fabric</h1>
+          <p class="hero__lead">ClickGUI со стеклянными панелями, 61 модуль в 7 категориях и HUD поверх мира. Сборка под Minecraft 1.21.11, без подписок и рекламы.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="https://t.me/vexancedlc" target="_blank" rel="noopener">Открыть клиент<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="#modules">Модули</a>
+          </div>
+          <dl class="hero__facts">
+            <div><dt>Платформа</dt><dd>Minecraft 1.21.11</dd></div>
+            <div><dt>Загрузчик</dt><dd>Fabric</dd></div>
+            <div><dt>Модули</dt><dd>61 в 7 категориях</dd></div>
+          </dl>
+        </div>
+        <div class="hero__media span-6 start-7 hero-stage">
+          <span class="hero-stage__glyph" aria-hidden="true"></span>
+          <button class="shot hero-shot" type="button" data-title="ClickGUI" aria-label="Открыть скриншот ClickGUI">
+            <img src="assets/img/screenshot-clickgui.webp" srcset="assets/img/screenshot-clickgui-640.webp 640w, assets/img/screenshot-clickgui-960.webp 960w, assets/img/screenshot-clickgui.webp 1920w" sizes="(max-width: 1023px) 100vw, 50vw" width="1920" height="1080" alt="ClickGUI Vexance: список модулей, категории и настройки интерфейса" fetchpriority="high">
+          </button>
+          <div class="hero-live glass" aria-hidden="true">
+            <div class="hero-live__head">
+              <span class="logo-mark logo-mark--small"></span>
+              <b>ClickGUI</b>
+              <span>7 категорий</span>
+            </div>
+            <div class="hero-live__row"><span>Aura</span><i class="switch is-on"></i></div>
+            <div class="hero-live__row"><span>Velocity</span><i class="switch is-on"></i></div>
+            <div class="hero-live__row"><span>Reach</span><i class="switch"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="modules" aria-labelledby="modules-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="modules-h">Модули собраны в ClickGUI. <span class="muted">Категории, поиск и настройки на одном экране.</span></h2>
+        <p>61 модуль в 7 категориях: от Aura и Velocity до атмосферы, неба и кастомного хотбара. Клик по строке включает модуль, как в клиенте.</p>
+      </div>
+
+      <div class="glass app" id="app" data-ui>
+        <div class="app__bar">
+          <span class="app__brand">
+            <span class="logo-mark logo-mark--small" aria-hidden="true"></span>
+            <b>Vexance</b>
+          </span>
+          <div class="app__searchbox">
+            <label class="app__search-label" for="module-search">Поиск</label>
+            <div class="app__search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="m20 20-3.6-3.6"/></svg>
+              <input id="module-search" type="search" placeholder="модуля" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        <div class="app__body">
+          <div class="app__cats" id="category-chips" role="group" aria-label="Категории модулей">
+            <button class="app__cat" type="button" aria-pressed="true" data-category="combat">Бой</button>
+            <button class="app__cat" type="button" aria-pressed="false" data-category="movement">Движение</button>
+            <button class="app__cat" type="button" aria-pressed="false" data-category="player">Игрок</button>
+            <button class="app__cat" type="button" aria-pressed="false" data-category="render">Рендер</button>
+            <button class="app__cat" type="button" aria-pressed="false" data-category="world">Мир</button>
+            <button class="app__cat" type="button" aria-pressed="false" data-category="hud">HUD</button>
+            <button class="app__cat" type="button" aria-pressed="false" data-category="pve">PvE</button>
+          </div>
+          <div class="app__main">
+            <div class="app__mainhead">
+              <b id="app-title">Бой</b>
+              <span id="app-count">12 модулей</span>
+            </div>
+            <div class="app__grid" id="module-list" aria-live="polite">
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>AimAssist</b><small>Плавно подводит камеру к цели</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>Aura</b><small>Бьет цели рядом и держит ротацию</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>AutoClicker</b><small>Бьет по цели, пока зажата ЛКМ</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>AutoSoup</b><small>Ест суп при низком здоровье</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>AutoTotem</b><small>Берет тотем во вторую руку</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>BackTrack</b><small>Бьет по прошлым позициям цели</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>ElytraTarget</b><small>Держит цель в прицеле на элитрах</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>HitboxExpand</b><small>Расширяет хитбоксы целей</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>NeuroAura</b><small>ИИ-ротация под твои криты</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>Reach</b><small>Дальность атаки и взаимодействия</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>TriggerBot</b><small>Бьет по цели под прицелом</small></span><i class="switch" aria-hidden="true"></i></button>
+              <button class="module" type="button" aria-pressed="false"><span class="module__text"><b>Velocity</b><small>Убирает отталкивание от игроков</small></span><i class="switch" aria-hidden="true"></i></button>
+            </div>
+            <p class="app__empty" id="module-empty" hidden>Ничего не нашлось</p>
+          </div>
+          <aside class="app__side" aria-label="Настройки интерфейса">
+            <div class="app__sidehead">Интерфейс</div>
+            <div class="slider">
+              <label for="blur-range">Блюр</label>
+              <output id="blur-value" for="blur-range">22 px</output>
+              <input id="blur-range" type="range" min="0" max="32" step="1" value="22">
+            </div>
+            <div class="slider">
+              <label for="alpha-range">Прозрачность</label>
+              <output id="alpha-value" for="alpha-range">62%</output>
+              <input id="alpha-range" type="range" min="30" max="92" step="1" value="62">
+            </div>
+            <div class="accents">
+              <span class="accents__label">Акцент</span>
+              <div class="accents__row" id="theme-dots" role="group" aria-label="Акцентная тема">
+                <button class="accent-dot" type="button" data-accent="#4EA6FF" aria-label="Тема Синий" aria-pressed="true" style="--dot:#4EA6FF"></button>
+                <button class="accent-dot" type="button" data-accent="#5AC8FF" aria-label="Тема Океан" aria-pressed="false" style="--dot:#5AC8FF"></button>
+                <button class="accent-dot" type="button" data-accent="#54E2A6" aria-label="Тема Мята" aria-pressed="false" style="--dot:#54E2A6"></button>
+                <button class="accent-dot" type="button" data-accent="#FFB35C" aria-label="Тема Янтарь" aria-pressed="false" style="--dot:#FFB35C"></button>
+                <button class="accent-dot" type="button" data-accent="#FF6B8A" aria-label="Тема Роза" aria-pressed="false" style="--dot:#FF6B8A"></button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <noscript><p class="app__noscript">Для переключения категорий и поиска нужен JavaScript. Список модулей выше уже открыт.</p></noscript>
+    </div>
+  </section>
+
+  <section class="section g2" id="hud" aria-labelledby="hud-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="hud-h">HUD Vexance не закрывает игру. <span class="muted">Все элементы живут по краям экрана.</span></h2>
+          <p>Ватермарка, кейбинды, эффекты и таймер ТНТ двигаются отдельно. Позиции правятся в чате, блюр и прозрачность в настройках HUD.</p>
+        </div>
+        <div class="hud-demo glass" aria-hidden="true" data-ui>
+          <div class="hud-demo__watermark"><span class="logo-mark logo-mark--small"></span><b>Vexance</b><small>Alex</small></div>
+          <div class="hud-demo__keys"><b>Кейбинды</b><span>Aura <kbd>R</kbd></span><span>Flight <kbd>G</kbd></span></div>
+          <div class="hud-demo__effects"><span class="hud-pill"><i></i>Speed II 1:20</span><span class="hud-pill"><i></i>Fire Resistance 0:45</span></div>
+          <div class="hud-demo__tnt"><small>ТНТ</small><b>2.4</b></div>
+        </div>
+        <div class="hud-notes">
+          <div><p class="hud-notes__title">Ватермарка</p><p>Ник, FPS и пинг, статистика отдельной строкой.</p></div>
+          <div><p class="hud-notes__title">Эффекты</p><p>Иконки зелий, остаток и полный срок.</p></div>
+          <div><p class="hud-notes__title">Медиаплеер</p><p>Обложка, прогресс и строка текста.</p></div>
+          <div><p class="hud-notes__title">Таймер ТНТ</p><p>Обратный отсчет до взрыва снарядов.</p></div>
+        </div>
+      </div>
+      <div class="group">
+        <button class="shot hud-shot" type="button" data-title="HUD в мире" aria-label="Открыть скриншот HUD в мире">
+          <img src="assets/img/screenshot-hud.webp" srcset="assets/img/screenshot-hud-640.webp 640w, assets/img/screenshot-hud-960.webp 960w, assets/img/screenshot-hud.webp 1920w" sizes="(max-width: 1023px) 100vw, 90vw" width="1920" height="1080" alt="HUD Vexance в мире: ватермарка, кейбинды, эффекты и хотбар" loading="lazy">
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="principle" data-moment="word-highlight" aria-labelledby="principle-h">
+    <div class="wrap statement__wrap">
+      <div class="grid statement__grid">
+        <div class="statement__text-col span-7">
+          <p class="t-label">Принцип</p>
+          <h2 id="principle-h" class="mo-wh__text statement__text">Клиент не спорит с игрой. Vexance показывает нужное и оставляет управление тебе.</h2>
+          <p class="statement__note">Тот же принцип в ClickGUI, HUD и IRC: меньше слоев между тобой и миром.</p>
+        </div>
+        <div class="statement__side span-5 start-8" aria-hidden="true">
+          <span class="logo-mark statement__mark"></span>
+          <span class="statement__chips"><span>ClickGUI</span><span>HUD</span><span>IRC</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="irc" aria-labelledby="irc-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="irc-h">IRC: свои видны на сервере. <span class="muted">Метка Vexance в нике, таб-листе и команде.</span></h2>
+        <p>Клиент отправляет короткую метку на relay и показывает других пользователей Vexance рядом. Ничего не пишется в чат.</p>
+      </div>
+      <div class="grid">
+        <div class="glass irc-steps span-5">
+          <h3>Как это работает</h3>
+          <ol>
+            <li><span>01</span><div><b>Метка уходит на relay</b><p>Сервер, ник, имя клиента и время. Комната считается по ключу сервера.</p></div></li>
+            <li><span>02</span><div><b>Метка видна своим</b><p>Ник, таб-лист и команда получают цвет и переливание Vexance.</p></div></li>
+            <li><span>03</span><div><b>Настройки в ClickGUI</b><p>Включение, метки, анонимность и переливание лежат в разделе IRC.</p></div></li>
+          </ol>
+        </div>
+        <div class="glass irc-settings span-6 start-7">
+          <div class="irc-settings__head">
+            <h3>Настройки IRC</h3>
+            <span>ClickGUI → Настройки → IRC</span>
+          </div>
+          <div class="setting-row"><span>Включено</span><button class="switch switch--button is-on" type="button" aria-pressed="true" aria-label="Включить IRC"></button></div>
+          <div class="setting-row"><span>Метки</span><button class="switch switch--button is-on" type="button" aria-pressed="true" aria-label="Показывать метки"></button></div>
+          <div class="setting-row"><span>Анонимно</span><button class="switch switch--button" type="button" aria-pressed="false" aria-label="Скрыть ник в метке"></button></div>
+          <div class="setting-row"><span>Переливание</span><button class="switch switch--button is-on" type="button" aria-pressed="true" aria-label="Переливание цвета"></button></div>
+          <div class="setting-row setting-row--wide"><span>Relay</span><code>vexance.vercel.app</code></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="devlog" aria-labelledby="devlog-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="devlog-h">Девлог. <span class="muted">Короткие записи о том, что меняется в клиенте.</span></h2>
+      </div>
+      <div class="grid devlog-grid">
+        <div class="devlog-entry glass span-6">
+          <div class="devlog-entry__meta">
+            <time datetime="2026-12-13">13 декабря 2026</time>
+            <span class="chip">запись</span>
+          </div>
+          <p class="devlog-entry__lede">Проверяем формат: дата, короткий заголовок и ссылка на полную запись.</p>
+          <a class="devlog-entry__link" href="devlog.html">
+            <p class="devlog-entry__word">тест</p>
+            <span class="devlog-entry__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+          </a>
+        </div>
+        <aside class="devlog-aside span-5 start-8" aria-labelledby="devlog-aside-title">
+          <p class="t-label">Что внутри</p>
+          <p class="devlog-aside__title" id="devlog-aside-title">Правки, тесты и скриншоты</p>
+          <p class="devlog-aside__text">Записи выходят по мере работы над клиентом: что поменялось, что проверили и что осталось починить. Без длинных патчноутов.</p>
+          <ul class="devlog-topics">
+            <li>Новые модули и настройки</li>
+            <li>Скриншоты ClickGUI и HUD</li>
+            <li>Исправления после тестов на сервере</li>
+          </ul>
+        </aside>
+      </div>
+      <div class="devlog-links">
+        <a class="link" href="devlog.html">Все записи</a>
+        <a class="link" href="https://t.me/vexancedl" target="_blank" rel="noopener">Записи в Telegram</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="client" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type cta-type">
+      <div class="section-head">
+        <h2 id="close-h">Клиент и девлоги</h2>
+        <p>Сборка, обновления и записи о разработке. Клиент бесплатный, исходники открыты.</p>
+      </div>
+      <a class="btn btn--primary" href="https://t.me/vexancedlc" target="_blank" rel="noopener">Открыть клиент<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="link" href="https://t.me/vexancedl" target="_blank" rel="noopener">Читать девлоги</a>
+      <span class="closing__mark" aria-hidden="true"></span>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-5">
+          <a class="nav__logo" href="#top">
+            <span class="logo-mark" aria-hidden="true"></span>
+            <span>Vexance</span>
+          </a>
+          <p class="footer__lede">Клиент Minecraft на Fabric 1.21.11.</p>
+        </div>
+        <div class="span-3 start-7 footer__col">
+          <h3>Клиент</h3>
+          <ul>
+            <li><a href="https://t.me/vexancedlc" target="_blank" rel="noopener">t.me/vexancedlc</a></li>
+            <li><a href="#modules">Модули</a></li>
+            <li><a href="#hud">HUD</a></li>
+          </ul>
+        </div>
+        <div class="span-3 footer__col">
+          <h3>Записи</h3>
+          <ul>
+            <li><a href="devlog.html">Девлог</a></li>
+            <li><a href="https://t.me/vexancedl" target="_blank" rel="noopener">t.me/vexancedl</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>© 2026 Vexance</span>
+        <span>Minecraft принадлежит Mojang и Microsoft. Vexance не связан с ними.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Просмотр скриншота">
+  <div class="lightbox__bar">
+    <span class="lightbox__title" id="lightbox-title"></span>
+    <div class="lightbox__tools">
+      <button type="button" data-action="zoom-out" aria-label="Уменьшить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="lightbox__zoom" id="zoom-label">100%</span>
+      <button type="button" data-action="zoom-in" aria-label="Увеличить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-action="reset" aria-label="Сбросить масштаб"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path d="M3.5 4.5V10H9"/></svg></button>
+      <button type="button" data-action="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="lightbox__stage" id="lightbox-stage">
+    <img id="lightbox-img" alt="" draggable="false">
+  </div>
+  <p class="lightbox__hint">колесо: зум · перетаскивание: сдвиг · Esc: закрыть</p>
+</dialog>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script src="js/site.js" defer></script>
+</body>
+</html>
