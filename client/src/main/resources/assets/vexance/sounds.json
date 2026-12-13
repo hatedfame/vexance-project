@@ -1,0 +1,1037 @@
+{
+  "1": {
+    "sounds": [
+      {
+        "name": "vexance:misc/1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "2": {
+    "sounds": [
+      {
+        "name": "vexance:misc/2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "function_off": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/function_off",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "function_on": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/function_on",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "hovered": {
+    "sounds": [
+      {
+        "name": "vexance:ui/hover/hovered",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_off": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/module_off",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_off2": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/module_off2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_off3": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/module_off3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_on": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/module_on",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_on2": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/module_on2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_on3": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/module_on3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "bind": {
+    "sounds": [
+      {
+        "name": "vexance:ui/bind/module",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "binding": {
+    "sounds": [
+      {
+        "name": "vexance:ui/bind/binding",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "blade": {
+    "sounds": [
+      {
+        "name": "vexance:misc/blade",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "buttonclick": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/buttonclick",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "click": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/click",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "click_left": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/click_left",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "click_right": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/click_right",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "closemodescreen": {
+    "sounds": [
+      {
+        "name": "vexance:ui/close/closemodescreen",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "closeselectsettings": {
+    "sounds": [
+      {
+        "name": "vexance:ui/close/closeselectsettings",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disable": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/disable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disable1": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/disable1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disable2": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disable3": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disable4": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/4",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disable41": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/disable41",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disable42": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/disable42",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disable5": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/disable5",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disablebubbles": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/disablebubbles",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disabled": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/disabled",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "disablevl": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/disablevl",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "dobry_poczatek": {
+    "sounds": [
+      {
+        "name": "vexance:misc/dobry_poczatek",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "dropdowndis": {
+    "sounds": [
+      {
+        "name": "vexance:ui/dropdown/dropdowndis",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "dropdownen": {
+    "sounds": [
+      {
+        "name": "vexance:ui/dropdown/dropdownen",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "dropletdisable": {
+    "sounds": [
+      {
+        "name": "vexance:ui/dropdown/dropletdisable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "dropletenable": {
+    "sounds": [
+      {
+        "name": "vexance:ui/dropdown/dropletenable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enable": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/enable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enable1": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/enable1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enable2": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enable3": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enable4": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/4",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enable41": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/enable41",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enable42": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/enable42",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enable5": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/enable5",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enablebubbles": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/enablebubbles",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enabled": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/enabled",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "enablevl": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/enablevl",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "fears_to_fathom_notification": {
+    "sounds": [
+      {
+        "name": "vexance:notification/fears_to_fathom_notification",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "firework": {
+    "sounds": [
+      {
+        "name": "vexance:misc/firework",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gui_close": {
+    "sounds": [
+      {
+        "name": "vexance:ui/close/clickgui",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gui_open": {
+    "sounds": [
+      {
+        "name": "vexance:ui/open/clickgui",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guibinding": {
+    "sounds": [
+      {
+        "name": "vexance:ui/bind/guibinding",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guibindingstart": {
+    "sounds": [
+      {
+        "name": "vexance:ui/bind/guibindingstart",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guibindreset": {
+    "sounds": [
+      {
+        "name": "vexance:ui/bind/guibindreset",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guichangemode": {
+    "sounds": [
+      {
+        "name": "vexance:ui/category/guichangemode",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guiclose": {
+    "sounds": [
+      {
+        "name": "vexance:ui/close/guiclose",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guicolorclose": {
+    "sounds": [
+      {
+        "name": "vexance:ui/color/guicolorclose",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guicoloropen": {
+    "sounds": [
+      {
+        "name": "vexance:ui/color/guicoloropen",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guicolorselect": {
+    "sounds": [
+      {
+        "name": "vexance:ui/color/guicolorselect",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guidisablecheckbox": {
+    "sounds": [
+      {
+        "name": "vexance:ui/checkbox/off",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guienablecheckbox": {
+    "sounds": [
+      {
+        "name": "vexance:ui/checkbox/on",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guimodulehover": {
+    "sounds": [
+      {
+        "name": "vexance:ui/hover/guimodulehover",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guiopen": {
+    "sounds": [
+      {
+        "name": "vexance:ui/open/guiopen",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "guislidermove": {
+    "sounds": [
+      {
+        "name": "vexance:ui/slider/drag",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "heavydisable": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/heavydisable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "heavyenable": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/heavyenable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "irc": {
+    "sounds": [
+      {
+        "name": "vexance:misc/irc",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "kaban": {
+    "sounds": [
+      {
+        "name": "vexance:misc/kaban",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "metallic": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/metallic",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moan1": {
+    "sounds": [
+      {
+        "name": "vexance:misc/moan/1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moan2": {
+    "sounds": [
+      {
+        "name": "vexance:misc/moan/2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moan3": {
+    "sounds": [
+      {
+        "name": "vexance:misc/moan/3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moan4": {
+    "sounds": [
+      {
+        "name": "vexance:misc/moan/4",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "mode": {
+    "sounds": [
+      {
+        "name": "vexance:ui/category/mode",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "modeselect": {
+    "sounds": [
+      {
+        "name": "vexance:ui/category/modeselect",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_disable": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/default",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_enable": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/default",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moduleclose": {
+    "sounds": [
+      {
+        "name": "vexance:ui/close/moduleclose",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moduleclose1": {
+    "sounds": [
+      {
+        "name": "vexance:ui/close/moduleclose1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moduleclose2": {
+    "sounds": [
+      {
+        "name": "vexance:ui/close/moduleclose2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moduleopen": {
+    "sounds": [
+      {
+        "name": "vexance:ui/open/moduleopen",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moduleopen1": {
+    "sounds": [
+      {
+        "name": "vexance:ui/open/moduleopen1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "moduleopen2": {
+    "sounds": [
+      {
+        "name": "vexance:ui/open/moduleopen2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "notifications_off": {
+    "sounds": [
+      {
+        "name": "vexance:notification/notifications_off",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "notifications_on": {
+    "sounds": [
+      {
+        "name": "vexance:notification/notifications_on",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "openmodescreen": {
+    "sounds": [
+      {
+        "name": "vexance:ui/open/openmodescreen",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "openselectsettings": {
+    "sounds": [
+      {
+        "name": "vexance:ui/open/openselectsettings",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "playerping": {
+    "sounds": [
+      {
+        "name": "vexance:notification/ping",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "popdisable": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/popdisable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "popenable": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/popenable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "searchfield": {
+    "sounds": [
+      {
+        "name": "vexance:ui/search/searchfield",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "searchtyping": {
+    "sounds": [
+      {
+        "name": "vexance:ui/search/typing",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "select": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/select",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "slidedisable": {
+    "sounds": [
+      {
+        "name": "vexance:ui/slider/slidedisable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "slideenable": {
+    "sounds": [
+      {
+        "name": "vexance:ui/slider/slideenable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "slider": {
+    "sounds": [
+      {
+        "name": "vexance:ui/slider/slider",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "slider_step": {
+    "sounds": [
+      {
+        "name": "vexance:ui/slider/drag",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "slidermove": {
+    "sounds": [
+      {
+        "name": "vexance:ui/slider/slidermove",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "switchcategory": {
+    "sounds": [
+      {
+        "name": "vexance:ui/category/switch",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "title": {
+    "sounds": [
+      {
+        "name": "vexance:misc/title",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "title1": {
+    "sounds": [
+      {
+        "name": "vexance:misc/title1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "unbind": {
+    "sounds": [
+      {
+        "name": "vexance:ui/bind/reset",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "warning": {
+    "sounds": [
+      {
+        "name": "vexance:notification/warning",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "warning_esp": {
+    "sounds": [
+      {
+        "name": "vexance:notification/warning_esp",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "windisable": {
+    "sounds": [
+      {
+        "name": "vexance:ui/window/windisable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "winenable": {
+    "sounds": [
+      {
+        "name": "vexance:ui/window/winenable",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gui_click": {
+    "sounds": [
+      {
+        "name": "vexance:ui/click/click_left",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gui_hover": {
+    "sounds": [
+      {
+        "name": "vexance:ui/hover/hovered",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gui_bind": {
+    "sounds": [
+      {
+        "name": "vexance:ui/bind/module",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gui_binding": {
+    "sounds": [
+      {
+        "name": "vexance:ui/bind/guibinding",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gui_slider": {
+    "sounds": [
+      {
+        "name": "vexance:ui/slider/drag",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gui_switch": {
+    "sounds": [
+      {
+        "name": "vexance:ui/category/switch",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_toggle_on": {
+    "sounds": [
+      {
+        "name": "vexance:module/on/default",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "module_toggle_off": {
+    "sounds": [
+      {
+        "name": "vexance:module/off/default",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "notification": {
+    "sounds": [
+      {
+        "name": "vexance:notification/default",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  }
+}

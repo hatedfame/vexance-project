@@ -1,0 +1,16 @@
+.gradle/
+build/
+run/
+*.log
+hs_err_*.log
+.DS_Store
+runlogs/
+bin/
+/*.png
+/*.sh
+tools/deno*
+tools/ffmpeg-*/
+tools/vids/
+tools/fontgen/
+tools/deno*
+/config/
