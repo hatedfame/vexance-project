@@ -183,7 +183,7 @@ try {
         <div class="hud-demo glass" aria-hidden="true" data-ui>
           <div class="hud-demo__watermark"><span class="logo-mark logo-mark--small"></span><b>Vexance</b><small>Alex</small></div>
           <div class="hud-demo__keys"><b>Кейбинды</b><span>Aura <kbd>R</kbd></span><span>Flight <kbd>G</kbd></span></div>
-          <div class="hud-demo__effects"><span class="hud-pill"><i></i>Speed II 1:20</span><span class="hud-pill"><i></i>Fire Resistance 0:45</span></div>
+          <div class="hud-demo__effects"><span class="hud-pill"><svg class="hud-pill__icon" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>Speed II 1:20</span><span class="hud-pill"><svg class="hud-pill__icon" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.6-3 7.7-7 9.2C8 18.7 5 15.6 5 11V5.8L12 3z"/></svg>Fire Resistance 0:45</span></div>
           <div class="hud-demo__tnt"><small>ТНТ</small><b>2.4</b></div>
         </div>
         <div class="hud-notes">
@@ -204,12 +204,12 @@ try {
   <section class="section statement" id="principle" data-moment="word-highlight" aria-labelledby="principle-h">
     <div class="wrap statement__wrap">
       <div class="grid statement__grid">
-        <div class="statement__text-col span-7">
+        <div class="statement__text-col span-6">
           <p class="t-label">Принцип</p>
           <h2 id="principle-h" class="mo-wh__text statement__text">Клиент не спорит с игрой. Vexance показывает нужное и оставляет управление тебе.</h2>
           <p class="statement__note">Тот же принцип в ClickGUI, HUD и IRC: меньше слоев между тобой и миром.</p>
         </div>
-        <div class="statement__side span-5 start-8" aria-hidden="true">
+        <div class="statement__side span-6 start-7" aria-hidden="true">
           <span class="logo-mark statement__mark"></span>
           <span class="statement__chips"><span>ClickGUI</span><span>HUD</span><span>IRC</span></span>
         </div>
@@ -223,8 +223,8 @@ try {
         <h2 id="irc-h">IRC: свои видны на сервере. <span class="muted">Метка Vexance в нике, таб-листе и команде.</span></h2>
         <p>Клиент отправляет короткую метку на relay и показывает других пользователей Vexance рядом. Ничего не пишется в чат.</p>
       </div>
-      <div class="grid">
-        <div class="glass irc-steps span-5">
+      <div class="grid irc-grid">
+        <div class="glass card irc-steps span-5">
           <h3>Как это работает</h3>
           <ol>
             <li><span>01</span><div><b>Метка уходит на relay</b><p>Сервер, ник, имя клиента и время. Комната считается по ключу сервера.</p></div></li>
@@ -232,7 +232,7 @@ try {
             <li><span>03</span><div><b>Настройки в ClickGUI</b><p>Включение, метки, анонимность и переливание лежат в разделе IRC.</p></div></li>
           </ol>
         </div>
-        <div class="glass irc-settings span-6 start-7">
+        <div class="glass card irc-settings span-6 start-7">
           <div class="irc-settings__head">
             <h3>Настройки IRC</h3>
             <span>ClickGUI → Настройки → IRC</span>
@@ -253,7 +253,7 @@ try {
         <h2 id="devlog-h">Девлог. <span class="muted">Короткие записи о том, что меняется в клиенте.</span></h2>
       </div>
       <div class="grid devlog-grid">
-        <div class="devlog-entry glass span-6">
+        <div class="devlog-entry glass card span-6">
           <div class="devlog-entry__meta">
             <time datetime="2026-12-13">13 декабря 2026</time>
             <span class="chip">запись</span>
@@ -264,7 +264,7 @@ try {
             <span class="devlog-entry__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
           </a>
         </div>
-        <aside class="devlog-aside span-5 start-8" aria-labelledby="devlog-aside-title">
+        <aside class="devlog-aside span-6 start-7" aria-labelledby="devlog-aside-title">
           <p class="t-label">Что внутри</p>
           <p class="devlog-aside__title" id="devlog-aside-title">Правки, тесты и скриншоты</p>
           <p class="devlog-aside__text">Записи выходят по мере работы над клиентом: что поменялось, что проверили и что осталось починить. Без длинных патчноутов.</p>
