@@ -15,7 +15,6 @@ import wtf.vexance.render.hud.HotBar;
 import wtf.vexance.render.hud.Keybinds;
 import wtf.vexance.render.hud.MediaPlayer;
 import wtf.vexance.render.hud.Notifications;
-import wtf.vexance.render.hud.PlayerTab;
 import wtf.vexance.render.hud.Scoreboard;
 import wtf.vexance.render.hud.Stafflist;
 import wtf.vexance.render.hud.TargetHud;
@@ -77,23 +76,35 @@ public final class HudScreens {
     }
 
     public static void renderHud(Matrix4f matrix) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        boolean tabOpen = client.currentScreen == null && client.options.playerListKey.isPressed();
+        boolean chatOpen = client.currentScreen instanceof ChatScreen;
         RenderUtil.hudLayer = true;
         Crosshair.render();
-        HitMarker.render();
-        Watermark.render();
-        Keybinds.render();
-        TntTimer.render();
-        MediaPlayer.render();
-        Effects.render();
-        Stafflist.render();
-        Cooldowns.render();
-        Scoreboard.render();
-        TargetHud.render();
-        Notifications.render();
-        EditHint.render();
-        PlayerTab.render();
 
-        if (hotbar(MinecraftClient.getInstance().currentScreen)) {
+        if (!tabOpen) {
+            if (!chatOpen) {
+                HitMarker.render();
+            }
+
+            Watermark.render();
+            Keybinds.render();
+            TntTimer.render();
+            MediaPlayer.render();
+            Effects.render();
+            Stafflist.render();
+            Cooldowns.render();
+            Scoreboard.render();
+
+            if (!chatOpen) {
+                TargetHud.render();
+                Notifications.render();
+            }
+
+            EditHint.render();
+        }
+
+        if (hotbar(client.currentScreen)) {
             HotBar.renderOverlay(matrix);
         }
 

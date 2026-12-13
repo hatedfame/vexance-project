@@ -15,11 +15,11 @@ import net.minecraft.text.Text;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 import wtf.vexance.combat.neuro.Neuro;
+import wtf.vexance.combat.neuro.NeuroModel;
 import wtf.vexance.config.HudConfig;
 import wtf.vexance.modules.impl.combat.NeuroAura;
 import wtf.vexance.render.Motion;
 import wtf.vexance.render.RenderUtil;
-import wtf.vexance.render.StevePreview;
 import wtf.vexance.render.Theme;
 import wtf.vexance.render.Ui;
 import wtf.vexance.render.msdf.Msdf;
@@ -27,63 +27,45 @@ import wtf.vexance.render.msdf.MsdfFont;
 import wtf.vexance.render.msdf.MsdfGlyph;
 
 public final class NeuroAuraScreen extends Screen {
-    private static final float designWidth = 760.0F;
-    private static final float designHeight = 480.0F;
+    private static final float designWidth = 720.0F;
+    private static final float designHeight = 520.0F;
     private static final float viewportMargin = 40.0F;
-    private static final float panelRadius = 20.0F;
-    private static final float cardRadius = 10.0F;
-    private static final float buttonRadius = 8.0F;
-    private static final float headerHeight = 56.0F;
-    private static final float sidePadding = 16.0F;
-    private static final float leftWidth = 376.0F;
-    private static final float previewX = sidePadding * 2.0F + leftWidth;
-    private static final float previewTop = 68.0F;
-    private static final float previewBottom = 436.0F;
-    private static final float previewInset = 8.0F;
-    private static final float previewHeader = 30.0F;
-    private static final float previewFooter = 24.0F;
-    private static final float statusTop = 68.0F;
-    private static final float statusHeight = 128.0F;
-    private static final float buttonsTop = 208.0F;
-    private static final float buttonHeight = 30.0F;
-    private static final float buttonGap = 6.0F;
-    private static final float paramsTop = 320.0F;
-    private static final float paramsHeight = 94.0F;
-    private static final float sliderTop = 26.0F;
-    private static final float sliderStride = 30.0F;
-    private static final float sliderHeight = 30.0F;
+    private static final float panelRadius = 24.0F;
+    private static final float sidePadding = 36.0F;
+    private static final float goalTop = 78.0F;
+    private static final float goalHeight = 118.0F;
+    private static final float primaryWidth = 340.0F;
+    private static final float primaryHeight = 50.0F;
+    private static final float primaryTop = 212.0F;
+    private static final float secondaryTop = 276.0F;
+    private static final float secondaryHeight = 38.0F;
+    private static final float secondaryGap = 12.0F;
+    private static final float trainWidth = 200.0F;
+    private static final float actionWidth = 150.0F;
+    private static final float noteTop = 322.0F;
+    private static final float noteHeight = 18.0F;
+    private static final float sparkHeight = 30.0F;
+    private static final float modelLineHeight = 22.0F;
+    private static final float sliderHeight = 38.0F;
+    private static final float sliderGap = 24.0F;
+    private static final float footerHeight = 28.0F;
     private static final float sliderKnob = 11.0F;
     private static final float trackHeight = 4.0F;
-    private static final float progressKnob = 9.0F;
-    private static final float bindTop = 422.0F;
-    private static final float bindHeight = 30.0F;
-    private static final float bindChipWidth = 120.0F;
-    private static final float bindChipHeight = 22.0F;
-    private static final float hintCenterY = 466.0F;
-    private static final float innerPadding = 12.0F;
-    private static final float statColumn = 120.0F;
-
+    private static final float rowsPerSecond = 20.0F;
     private static final int buttonRecord = 0;
     private static final int buttonTrain = 1;
     private static final int buttonFineTune = 2;
     private static final int buttonDelete = 3;
-    private static final int buttonStop = 4;
     private static final int sliderEpochs = 0;
-    private static final int sliderRate = 1;
-
-    private static final int minEpochs = 10;
-    private static final int maxEpochs = 400;
+    private static final int sliderSeeds = 1;
+    private static final int minEpochs = Neuro.minEpochs;
+    private static final int maxEpochs = Neuro.maxEpochs;
     private static final int epochStep = 10;
-    private static final int minAttacks = Neuro.minAttacks;
-    private static final int minSamples = Neuro.minSamples;
-    private static final int maxHitDots = 32;
-    private static final int minSeeds = 1;
-    private static final int maxSeeds = 8;
+    private static final int minSeeds = Neuro.minSeeds;
+    private static final int maxSeeds = Neuro.maxSeeds;
     private static final long deleteConfirmMillis = 3000L;
     private static final int iconClose = 0xE72B;
-    private static final int iconSpark = 0xE5C3;
     private static final int accentInk = 0xFF0C0D12;
-
     private static final float openSpring = 90.0F;
     private static final float openDamping = 13.0F;
     private static final float closeSpeed = 18.0F;
@@ -108,12 +90,11 @@ public final class NeuroAuraScreen extends Screen {
     private float openProgress;
     private float openVelocity;
     private boolean closing;
+    private boolean binding;
     private long deleteArmedUntil;
     private int heldSlider = -1;
-    private boolean rotating;
-    private boolean binding;
     private float epochsShown = -1.0F;
-    private float rateShown = -1.0F;
+    private float seedsShown = -1.0F;
 
     private MsdfFont textFont;
     private MsdfFont titleFont;
@@ -124,7 +105,6 @@ public final class NeuroAuraScreen extends Screen {
 
     public NeuroAuraScreen() {
         super(Text.literal("NeuroAura"));
-        StevePreview.resetRotation();
     }
 
     @Override
@@ -136,7 +116,6 @@ public final class NeuroAuraScreen extends Screen {
         closing = true;
         binding = false;
         heldSlider = -1;
-        rotating = false;
     }
 
     @Override
@@ -217,47 +196,59 @@ public final class NeuroAuraScreen extends Screen {
             + (1.0F - openProgress) * slideInDistance;
     }
 
+    private int goalCurrent() {
+        int total = Neuro.datasetSamples();
+
+        if (Neuro.recording()) {
+            total = Math.max(total, Neuro.recordedSamples());
+        }
+
+        return Math.min(total, Neuro.requiredRows());
+    }
+
     private void buildLayout() {
         regions.clear();
         float alpha = easeOut(openProgress);
-        float halfButton = (leftWidth - buttonGap) / 2.0F;
-        float secondColumn = sidePadding + halfButton + buttonGap;
-        float secondRow = buttonsTop + buttonHeight + buttonGap;
-        float thirdRow = secondRow + buttonHeight + buttonGap;
-        float sliderX = sidePadding + innerPadding;
-        float sliderWidth = leftWidth - innerPadding * 2.0F;
+        float contentWidth = panelW - sidePadding * 2.0F;
         boolean training = Neuro.training();
-        boolean model = Neuro.hasModel();
+        boolean recording = Neuro.recording();
+        boolean trainedModel = Neuro.trainedModelActive();
+        boolean readyToTrain = !training && !recording && goalCurrent() >= Neuro.requiredRows();
+        boolean hasHistory = Neuro.lossHistory().length > 0;
+        float cursor = noteTop + noteHeight + 8.0F;
+        float secondaryTotal = trainWidth + actionWidth * 2.0F + secondaryGap * 2.0F;
+        float secondaryX = (panelW - secondaryTotal) / 2.0F;
+        float halfSlider = (contentWidth - sliderGap) / 2.0F;
 
         add(RegionType.dim, 0, -panelX / size, -panelY / size,
             RenderUtil.scaledWidth() / size, RenderUtil.scaledHeight() / size, alpha, false);
         add(RegionType.panel, 0, 0.0F, 0.0F, panelW, panelH, alpha, false);
-        add(RegionType.close, 0, panelW - 38.0F, 14.0F, 22.0F, 22.0F, alpha, true);
-        add(RegionType.status, 0, sidePadding, statusTop, leftWidth, statusHeight, alpha, false);
+        add(RegionType.close, 0, panelW - 52.0F, 20.0F, 24.0F, 24.0F, alpha, true);
+        add(RegionType.goal, 0, sidePadding, goalTop, contentWidth, goalHeight, alpha, false);
+        add(RegionType.button, buttonRecord, (panelW - primaryWidth) / 2.0F, primaryTop,
+            primaryWidth, primaryHeight, alpha, !training);
+        add(RegionType.button, buttonTrain, secondaryX, secondaryTop, trainWidth, secondaryHeight,
+            alpha, training || readyToTrain);
+        add(RegionType.button, buttonFineTune, secondaryX + trainWidth + secondaryGap, secondaryTop,
+            actionWidth, secondaryHeight,
+            alpha, trainedModel && readyToTrain);
+        add(RegionType.button, buttonDelete, secondaryX + trainWidth + actionWidth + secondaryGap * 2.0F,
+            secondaryTop, actionWidth, secondaryHeight, alpha, trainedModel && !training);
+        add(RegionType.note, 0, sidePadding, noteTop, contentWidth, noteHeight, alpha, false);
 
-        add(RegionType.button, buttonRecord, sidePadding, buttonsTop, halfButton, buttonHeight,
+        if (hasHistory) {
+            add(RegionType.spark, 0, sidePadding, cursor, contentWidth, sparkHeight, alpha, false);
+            cursor += sparkHeight + 12.0F;
+        }
+
+        add(RegionType.modelLine, 0, sidePadding, cursor, contentWidth, modelLineHeight, alpha, false);
+        cursor += modelLineHeight + 12.0F;
+        add(RegionType.slider, sliderEpochs, sidePadding, cursor, halfSlider, sliderHeight,
             alpha, !training);
-        add(RegionType.button, buttonTrain, secondColumn, buttonsTop, halfButton, buttonHeight,
-            alpha, !training && Neuro.recordedAttacks() >= minAttacks
-                && Neuro.datasetSamples() >= minSamples);
-        add(RegionType.button, buttonFineTune, sidePadding, secondRow, halfButton, buttonHeight,
-            alpha, model && !training && Neuro.datasetSamples() >= minSamples);
-        add(RegionType.button, buttonDelete, secondColumn, secondRow, halfButton, buttonHeight,
-            alpha, model && !training);
-        add(RegionType.button, buttonStop, sidePadding, thirdRow, leftWidth, buttonHeight,
-            alpha, training);
-
-        add(RegionType.params, 0, sidePadding, paramsTop, leftWidth, paramsHeight, alpha, false);
-        add(RegionType.slider, sliderEpochs, sliderX, paramsTop + sliderTop, sliderWidth,
+        add(RegionType.slider, sliderSeeds, sidePadding + halfSlider + sliderGap, cursor, halfSlider,
             sliderHeight, alpha, !training);
-        add(RegionType.slider, sliderRate, sliderX, paramsTop + sliderTop + sliderStride,
-            sliderWidth, sliderHeight, alpha, !training);
-
-        add(RegionType.bind, 0, sidePadding, bindTop, leftWidth, bindHeight, alpha, true);
-        add(RegionType.preview, 0, previewX, previewTop,
-            panelW - previewX - sidePadding, previewBottom - previewTop, alpha, true);
-        add(RegionType.hint, 0, sidePadding, hintCenterY - 8.0F,
-            designWidth - sidePadding * 2.0F, 16.0F, alpha, false);
+        cursor += sliderHeight + 14.0F;
+        add(RegionType.footer, 0, sidePadding, cursor, contentWidth, footerHeight, alpha, true);
     }
 
     private Region add(RegionType type, int id, float x, float y, float width, float height,
@@ -303,13 +294,13 @@ public final class NeuroAuraScreen extends Screen {
                 case dim -> drawDim(matrix, region);
                 case panel -> drawPanel(matrix, region);
                 case close -> drawClose(matrix, region);
-                case status -> drawStatus(matrix, region);
+                case goal -> drawGoal(matrix, region);
                 case button -> drawButton(matrix, region);
-                case params -> drawParams(matrix, region);
+                case note -> drawNote(matrix, region);
+                case spark -> drawSpark(matrix, region);
+                case modelLine -> drawModelLine(matrix, region);
                 case slider -> drawSlider(matrix, region);
-                case bind -> drawBind(matrix, region);
-                case preview -> drawPreview(matrix, region);
-                case hint -> drawHint(matrix, region);
+                case footer -> drawFooter(matrix, region);
             }
         }
     }
@@ -333,30 +324,12 @@ public final class NeuroAuraScreen extends Screen {
             Theme.hudBorder(), Math.round(26.0F * alpha));
         RenderUtil.drawRoundedRect(matrix, region.x, region.y, region.width, region.height, radius,
             Ui.withAlpha(Theme.panelBackground(), Math.round(244.0F * alpha)));
-        RenderUtil.drawRoundedRect(matrix, region.x + radius, region.y + 0.5F * size,
-            region.width - radius * 2.0F, size, 0.0F,
-            Ui.withAlpha(Theme.hudBorder(), Math.round(14.0F * alpha)));
 
-        float logoSize = 26.0F * size;
-        float logoX = region.x + 16.0F * size;
-        float logoY = region.y + 15.0F * size;
-        RenderUtil.drawGlow(matrix, logoX + logoSize / 2.0F, logoY + logoSize / 2.0F,
-            logoSize * 0.9F, 1.7F, Ui.withAlpha(Theme.accent(), Math.round(30.0F * alpha)));
-        RenderUtil.drawRoundedRect(matrix, logoX, logoY, logoSize, logoSize, 8.0F * size,
-            Ui.withAlpha(Theme.accent(), Math.round(30.0F * alpha)));
-        Ui.glyph(matrix, iconFont, glyph(iconSpark), logoX + logoSize / 2.0F,
-            logoY + logoSize / 2.0F, 12.0F * size,
-            Ui.withAlpha(Theme.accent(), opaque(alpha)));
-
-        float textX = region.x + 50.0F * size;
-        rtitleCenter(matrix, "NeuroAura", textX, region.y + 26.0F * size, 12.0F,
+        float textX = region.x + sidePadding * size;
+        rtitleCenter(matrix, "NeuroAura", textX, region.y + 36.0F * size, 20.0F,
             ct(Theme.textColor(), alpha));
-        rtextCenter(matrix, "ИИ-ротация по твоему пвп", textX, region.y + 41.0F * size, 7.2F,
-            ct(Theme.mutedColor(), alpha * 0.9F));
-
-        RenderUtil.drawRoundedRect(matrix, region.x + radius, region.y + headerHeight * size,
-            region.width - radius * 2.0F, size, 0.0F,
-            Ui.withAlpha(Theme.topbarBorder(), Math.round(120.0F * alpha)));
+        rtextCenter(matrix, "ИИ-ротация, которая учится на твоём бое", textX,
+            region.y + 58.0F * size, 10.0F, ct(Theme.mutedColor(), alpha * 0.9F));
     }
 
     private void drawClose(Matrix4f matrix, Region region) {
@@ -372,141 +345,99 @@ public final class NeuroAuraScreen extends Screen {
             Ui.withAlpha(tint, opaque(region.alpha)));
     }
 
-    private void drawStatus(Matrix4f matrix, Region region) {
+    private void drawGoal(Matrix4f matrix, Region region) {
         float alpha = region.alpha;
-        float left = region.x + innerPadding * size;
-        float right = region.x + region.width - innerPadding * size;
-        float headerY = region.y + 16.0F * size;
-        drawCard(matrix, region.x, region.y, region.width, region.height, alpha);
+        float centerX = region.x + region.width / 2.0F;
+        boolean training = Neuro.training();
+        boolean recording = Neuro.recording();
+        boolean fake = Neuro.fakeSessionActive();
+        int goal = Neuro.requiredRows();
+        int current = goalCurrent();
+        boolean reached = current >= goal && !training;
 
-        rtextCenter(matrix, "Состояние", left, headerY, 7.2F,
-            ct(Theme.mutedColor(), alpha * 0.9F));
+        String label;
 
-        float chipRight = right;
-
-        if (Neuro.recording()) {
-            chipRight -= drawChip(matrix, chipRight, headerY, "запись", false, true, alpha)
-                + 6.0F * size;
+        if (training) {
+            label = "ОБУЧЕНИЕ МОДЕЛИ";
+        } else if (recording) {
+            label = fake ? "БОЙ С ФЕЙКОМ · ИДЁТ ЗАПИСЬ" : "ЗАПИСЬ БОЯ · ИДЁТ";
+        } else if (reached) {
+            label = "ДАННЫХ ХВАТИТ";
+        } else {
+            label = fake ? "БОЙ С ФЕЙКОМ" : "ЗАПИСЬ БОЯ";
         }
 
-        boolean model = Neuro.hasModel();
-        drawChip(matrix, chipRight, headerY, model ? "модель готова" : "нет модели", model,
-            false, alpha);
+        float labelW = Ui.width(textFont, label, 10.0F * size);
+        rtextCenter(matrix, label, centerX - labelW / 2.0F, region.y + 22.0F * size, 10.0F,
+            ct(reached ? Theme.accent() : Theme.mutedColor(), alpha * 0.9F));
 
-        String status = fitTitle(titleFont, Neuro.trainingStatus(), 11.0F,
-            leftWidth - innerPadding * 2.0F - 4.0F);
-        rtitleCenter(matrix, status, left, region.y + 44.0F * size, 11.0F,
+        String big;
+
+        if (training) {
+            big = Math.round(clamp01(Neuro.trainingProgress()) * 100.0F) + "%";
+        } else {
+            big = formatClock((int) (current / rowsPerSecond)) + " / 0:30";
+        }
+
+        float bigW = Ui.width(titleFont, big, 44.0F * size);
+        rtitleCenter(matrix, big, centerX - bigW / 2.0F, region.y + 62.0F * size, 44.0F,
             ct(Theme.textColor(), alpha));
 
-        int attacks = Neuro.recordedAttacks();
-        float labelY = region.y + 72.0F * size;
-        float valueY = region.y + 88.0F * size;
-        drawStat(matrix, "Удары", attacks + " / " + minAttacks, left, labelY, valueY,
-            attacks >= minAttacks ? Theme.accent() : Theme.textColor(), alpha);
-        drawStat(matrix, "Сэмплов", String.valueOf(Neuro.datasetSamples()),
-            left + statColumn * size, labelY, valueY, Theme.textColor(), alpha);
-        drawStat(matrix, "Сессия", String.valueOf(Neuro.recordedSamples()),
-            left + statColumn * 2.0F * size, labelY, valueY, Theme.textColor(), alpha);
-
-        float infoY = region.y + 110.0F * size;
-        float barY = region.y + 118.0F * size;
-        float barW = right - left;
-
-        if (Neuro.training()) {
-            int total = Math.max(1, Neuro.epochs());
-            int epoch = Math.min(total, Math.round(Neuro.trainingProgress() * total));
-            rtextCenter(matrix, "эпоха " + epoch + " / " + total, left, infoY, 7.0F,
-                ct(Theme.mutedColor(), alpha));
-            String loss = "loss " + String.format(Locale.ROOT, "%.4f", Neuro.trainingLoss());
-            float lossW = Ui.width(textFont, loss, 7.0F * size);
-            rtextCenter(matrix, loss, right - lossW, infoY, 7.0F, ct(Theme.accent(), alpha));
-            drawProgress(matrix, left, barY, barW, clamp01(Neuro.trainingProgress()), alpha);
-        } else {
-            String summary = "эпох " + Neuro.epochs() + " · попыток " + Neuro.seeds();
-            rtextCenter(matrix, summary, left, infoY, 7.0F, ct(Theme.mutedColor(), alpha * 0.85F));
-            RenderUtil.drawRoundedRect(matrix, left, barY, barW, trackHeight * size,
-                trackHeight * size / 2.0F,
-                Ui.withAlpha(Theme.trackRest(), Math.round(80.0F * alpha)));
-        }
-    }
-
-    private void drawStat(Matrix4f matrix, String label, String value, float x, float labelY,
-        float valueY, int valueColor, float alpha) {
-        rtextCenter(matrix, label, x, labelY, 6.8F, ct(Theme.mutedColor(), alpha * 0.85F));
-        rtitleCenter(matrix, value, x, valueY, 10.0F, ct(valueColor, alpha));
-    }
-
-    private float drawChip(Matrix4f matrix, float right, float centerY, String label,
-        boolean accent, boolean pulsing, float alpha) {
-        float width = (dw(label, 6.5F) + 20.0F) * size;
-        float height = 16.0F * size;
-        float x = right - width;
-        float y = centerY - height / 2.0F;
-        int fill;
-
-        if (pulsing) {
-            fill = Ui.withAlpha(Theme.accent(), Math.round((34.0F + 26.0F * pulse()) * alpha));
-        } else if (accent) {
-            fill = Ui.withAlpha(Theme.accent(), Math.round(30.0F * alpha));
-        } else {
-            fill = Ui.withAlpha(Theme.segmentIdleBackground(), opaque(alpha));
-        }
-
-        RenderUtil.drawRoundedRect(matrix, x, y, width, height, height / 2.0F, fill);
-
-        if (accent || pulsing) {
-            Ui.ring(matrix, x, y, width, height, height / 2.0F, Theme.accent(),
-                Math.round(110.0F * alpha));
-        }
-
-        float dotX = x + 8.0F * size;
-        float dotY = centerY;
-        RenderUtil.drawCircle(matrix, dotX, dotY, 2.0F * size,
-            Ui.withAlpha(accent || pulsing ? Theme.accent() : Theme.mutedColor(), opaque(alpha)));
-        rtextCenter(matrix, label, dotX + 5.0F * size, centerY, 6.5F,
-            ct(accent || pulsing ? Theme.accent() : Theme.mutedColor(), alpha));
-        return width;
-    }
-
-    private void drawProgress(Matrix4f matrix, float x, float y, float width, float progress,
-        float alpha) {
-        float height = trackHeight * size;
-        float radius = height / 2.0F;
-        float knobRadius = progressKnob * size / 2.0F;
-        RenderUtil.drawRoundedRect(matrix, x, y, width, height, radius,
+        float barY = region.y + 90.0F * size;
+        float barH = 6.0F * size;
+        float fraction = training ? clamp01(Neuro.trainingProgress())
+            : clamp01(current / (float) goal);
+        RenderUtil.drawRoundedRect(matrix, region.x, barY, region.width, barH, barH / 2.0F,
             Ui.withAlpha(Theme.trackRest(), Math.round(140.0F * alpha)));
 
-        if (progress <= 0.0F) {
-            return;
+        if (fraction > 0.0F) {
+            float fill = Math.max(barH, region.width * fraction);
+            RenderUtil.drawRoundedRect(matrix, region.x, barY, fill, barH, barH / 2.0F,
+                Ui.withAlpha(Theme.accent(), opaque(alpha)));
         }
 
-        float fill = Math.max(height, width * progress);
-        float knobX = x + fill;
-        float knobY = y + height / 2.0F;
-        RenderUtil.drawRoundedRect(matrix, x, y, fill, height, radius,
-            Ui.withAlpha(Theme.accent(), opaque(alpha)));
-        RenderUtil.drawGlow(matrix, knobX, knobY, progressKnob * size, 1.6F,
-            Ui.withAlpha(Theme.accent(), Math.round(56.0F * alpha)));
-        RenderUtil.drawCircle(matrix, knobX, knobY, knobRadius,
-            Ui.withAlpha(Theme.accent(), opaque(alpha)));
+        String reason;
+        int reasonColor = Theme.mutedColor();
+
+        if (training) {
+            int total = Math.max(1, Neuro.epochs());
+            int epoch = Math.min(total, Neuro.trainingEpoch());
+            int seed = Math.min(Math.max(1, Neuro.seeds()), Neuro.trainingSeed());
+            reason = "попытка " + seed + " из " + Neuro.seeds() + " · эпоха " + epoch + "/" + total
+                + " · val " + String.format(Locale.ROOT, "%.4f", Neuro.trainingLoss());
+        } else if (recording) {
+            reason = fake ? "бей фейка — остановлю сама на 30 секундах"
+                : "бейся руками, как обычно — пишем всё движение мыши";
+        } else if (reached) {
+            reason = "можно обучать";
+            reasonColor = Theme.accent();
+        } else {
+            reason = "не хватает ещё " + (int) Math.ceil((goal - current) / rowsPerSecond)
+                + " сек боя" + (fake ? " с фейком" : "");
+        }
+
+        float reasonW = Ui.width(textFont, reason, 11.0F * size);
+        rtextCenter(matrix, reason, centerX - reasonW / 2.0F, region.y + 112.0F * size, 11.0F,
+            ct(reasonColor, alpha));
     }
 
     private void drawButton(Matrix4f matrix, Region region) {
         int id = region.id;
         boolean enabled = region.enabled;
         boolean recording = id == buttonRecord && Neuro.recording();
-        boolean primary = id == buttonTrain && enabled;
-        boolean armed = id == buttonDelete && enabled && deleteArmed();
+        boolean primary = id == buttonRecord;
+        boolean trainingStop = id == buttonTrain && Neuro.training();
+        boolean armed = id == buttonDelete && deleteArmed();
         float hover = region.hover;
         float alpha = region.alpha;
-        float radius = buttonRadius * size;
+        float radius = region.height / 2.0F;
         int fill;
 
-        if (recording) {
-            fill = Ui.withAlpha(Theme.accent(), Math.round((206.0F + 26.0F * hover) * alpha));
+        if (primary && enabled) {
+            fill = Ui.withAlpha(Theme.accent(), Math.round((208.0F + 30.0F * hover) * alpha));
         } else if (!enabled) {
             fill = Ui.withAlpha(Theme.cardBackground(), Math.round(140.0F * alpha));
-        } else if (primary || armed) {
+        } else if (trainingStop || armed) {
             fill = Ui.withAlpha(Theme.accent(), Math.round((26.0F + 34.0F * hover) * alpha));
         } else {
             fill = Ui.withAlpha(Ui.mix(Theme.cardDisabled(), Theme.cardHover(), hover * 0.85F),
@@ -519,61 +450,140 @@ public final class NeuroAuraScreen extends Screen {
         if (!enabled) {
             Ui.border(matrix, region.x, region.y, region.width, region.height, radius,
                 alpha * 0.16F);
-        } else if (primary || armed) {
+        } else if (primary || trainingStop || armed) {
             Ui.ring(matrix, region.x, region.y, region.width, region.height, radius,
-                Theme.accent(), Math.round((70.0F + 40.0F * hover) * alpha));
+                Theme.accent(), Math.round((110.0F + 60.0F * hover) * alpha));
         } else {
             Ui.border(matrix, region.x, region.y, region.width, region.height, radius,
                 alpha * (0.35F + 0.45F * hover));
         }
 
-        if (recording) {
-            Ui.ring(matrix, region.x, region.y, region.width, region.height, radius,
-                Theme.accent(), Math.round(150.0F * alpha));
-        }
-
         String label = buttonLabel(id);
-        float textW = Ui.width(textFont, label, 8.0F * size);
+        float fontSize = primary ? 13.0F : 10.5F;
+        float textW = Ui.width(textFont, label, fontSize * size);
         float centerX = region.x + region.width / 2.0F;
         float centerY = region.y + region.height / 2.0F;
         int tint;
         float textAlpha = alpha;
 
-        if (recording) {
+        if (primary && enabled) {
             tint = accentInk;
         } else if (!enabled) {
             tint = Theme.mutedColor();
             textAlpha = alpha * 0.45F;
-        } else if (primary || armed) {
+        } else if (trainingStop || armed) {
             tint = Theme.accent();
         } else {
             tint = Ui.mix(Theme.mutedColor(), Theme.textColor(), hover);
         }
 
         if (recording) {
-            float dotX = centerX - textW / 2.0F - 8.0F * size;
-            RenderUtil.drawCircle(matrix, dotX, centerY, 2.4F * size,
+            float dotX = centerX - textW / 2.0F - 10.0F * size;
+            RenderUtil.drawCircle(matrix, dotX, centerY, 3.0F * size,
                 Ui.withAlpha(accentInk, Math.round((120.0F + 120.0F * pulse()) * alpha)));
         }
 
-        rtextCenter(matrix, label, centerX - textW / 2.0F, centerY, 8.0F, ct(tint, textAlpha));
+        float textX = centerX - textW / 2.0F;
+        if (recording) {
+            textX = centerX - textW / 2.0F + 4.0F * size;
+        }
+
+        rtextCenter(matrix, label, textX, centerY, fontSize, ct(tint, textAlpha));
     }
 
     private String buttonLabel(int id) {
         return switch (id) {
-            case buttonRecord -> Neuro.recording() ? "Остановить" : "Тренировка";
-            case buttonTrain -> "Обучить";
+            case buttonRecord -> Neuro.recording() ? "Остановить запись" : "Записать бой";
+            case buttonTrain -> Neuro.training() ? "Остановить обучение" : "Обучить модель";
             case buttonFineTune -> "Дообучить";
             case buttonDelete -> deleteArmed() ? "Точно удалить?" : "Удалить модель";
-            default -> "Стоп";
+            default -> "";
         };
     }
 
-    private void drawParams(Matrix4f matrix, Region region) {
+    private void drawNote(Matrix4f matrix, Region region) {
+        if (Neuro.training()) {
+            return;
+        }
+
+        String text;
+
+        if (Neuro.recording()) {
+            text = "сначала останови запись — потом обучение";
+        } else if (goalCurrent() < Neuro.requiredRows()) {
+            text = "обучение включится после 30 сек боя"
+                + (Neuro.fakeSessionActive() ? " с фейком" : "");
+        } else if (!Neuro.trainedModelActive()) {
+            text = "сначала обучи модель — потом можно дообучать и удалять";
+        } else {
+            return;
+        }
+
+        float textW = Ui.width(textFont, text, 10.0F * size);
+        float x = region.x + (region.width - textW) / 2.0F;
+        rtextCenter(matrix, text, x, region.y + region.height / 2.0F, 10.0F,
+            ct(Theme.mutedColor(), region.alpha * 0.9F));
+    }
+
+    private void drawSpark(Matrix4f matrix, Region region) {
+        float[] history = Neuro.lossHistory();
+
+        if (history.length == 0) {
+            return;
+        }
+
+        float minimum = Float.MAX_VALUE;
+        float maximum = -Float.MAX_VALUE;
+        for (float value : history) {
+            minimum = Math.min(minimum, value);
+            maximum = Math.max(maximum, value);
+        }
+
+        if (maximum - minimum < 1.0E-6F) {
+            maximum = minimum + 1.0F;
+        }
+
+        float barGap = 2.0F * size;
+        int maxBars = Math.max(1, (int) (region.width / (barGap + 1.0F)));
+        int bars = Math.min(history.length, maxBars);
+        float barW = (region.width - barGap * (bars - 1)) / bars;
+
+        for (int bar = 0; bar < bars; bar++) {
+            int source = bars == history.length ? bar
+                : (int) ((long) bar * history.length / bars);
+            float value = history[source];
+            float fraction = (value - minimum) / (maximum - minimum);
+            float barH = Math.max(3.0F * size, fraction * region.height);
+            float barX = region.x + bar * (barW + barGap);
+            float barY = region.y + region.height - barH;
+            boolean last = bar == bars - 1 && bars == history.length;
+            int color = last ? Theme.textColor() : Theme.accent();
+            float radius = Math.min(barW, barH) / 2.0F;
+            RenderUtil.drawRoundedRect(matrix, barX, barY, barW, barH, radius,
+                Ui.withAlpha(color, Math.round((last ? 235.0F : 110.0F + 110.0F * fraction) * region.alpha)));
+        }
+    }
+
+    private void drawModelLine(Matrix4f matrix, Region region) {
         float alpha = region.alpha;
-        drawCard(matrix, region.x, region.y, region.width, region.height, alpha);
-        rtextCenter(matrix, "Обучение", region.x + innerPadding * size,
-            region.y + 16.0F * size, 7.2F, ct(Theme.mutedColor(), alpha * 0.9F));
+        NeuroModel model = Neuro.activeModel();
+        String text;
+
+        if (model == null) {
+            text = "модель: нет (базовый приор почти не работает)";
+        } else if (model.trainingSamples() <= 0) {
+            text = "модель: базовая · GRU H" + model.hiddenSize() + " · смесь K" + model.mixtureSize();
+        } else {
+            text = "модель: " + Neuro.activeModelName() + " · val "
+                + String.format(Locale.ROOT, "%.4f", model.validationLoss())
+                + " · GRU H" + model.hiddenSize() + " · смесь K" + model.mixtureSize()
+                + " · обучена на " + model.trainingSamples() + " строк";
+        }
+
+        float textW = Ui.width(textFont, text, 10.5F * size);
+        float x = region.x + (region.width - textW) / 2.0F;
+        rtextCenter(matrix, text, x, region.y + region.height / 2.0F, 10.5F,
+            ct(Theme.mutedColor(), alpha * 0.9F));
     }
 
     private void drawSlider(Matrix4f matrix, Region region) {
@@ -585,14 +595,14 @@ public final class NeuroAuraScreen extends Screen {
         String label = region.id == sliderEpochs ? "Эпохи" : "Попытки";
         String value = region.id == sliderEpochs ? String.valueOf(Neuro.epochs())
             : String.valueOf(Neuro.seeds());
-        float labelY = region.y + 8.0F * size;
-        float trackY = region.y + 20.0F * size;
+        float labelY = region.y + 10.0F * size;
+        float trackY = region.y + 28.0F * size;
         float height = trackHeight * size;
         float radius = height / 2.0F;
 
-        rtextCenter(matrix, label, region.x, labelY, 7.0F, ct(Theme.mutedColor(), alpha));
-        float valueW = Ui.width(textFont, value, 7.0F * size);
-        rtextCenter(matrix, value, region.x + region.width - valueW, labelY, 7.0F,
+        rtextCenter(matrix, label, region.x, labelY, 10.0F, ct(Theme.mutedColor(), alpha));
+        float valueW = Ui.width(textFont, value, 10.0F * size);
+        rtextCenter(matrix, value, region.x + region.width - valueW, labelY, 10.0F,
             ct(Theme.accent(), alpha));
 
         RenderUtil.drawRoundedRect(matrix, region.x, trackY, region.width, height, radius,
@@ -621,24 +631,21 @@ public final class NeuroAuraScreen extends Screen {
             return epochsShown;
         }
 
-        rateShown = immediate || rateShown < 0.0F ? target
-            : snapDamp(rateShown, target, sliderDamp, frameDelta);
-        return rateShown;
+        seedsShown = immediate || seedsShown < 0.0F ? target
+            : snapDamp(seedsShown, target, sliderDamp, frameDelta);
+        return seedsShown;
     }
 
-    private void drawBind(Matrix4f matrix, Region region) {
+    private void drawFooter(Matrix4f matrix, Region region) {
         float alpha = region.alpha;
         float centerY = region.y + region.height / 2.0F;
-        float radius = 8.0F * size;
-        RenderUtil.drawRoundedRect(matrix, region.x, region.y, region.width, region.height,
-            radius, Ui.withAlpha(Theme.cardBackground(), Math.round(246.0F * alpha)));
-        Ui.border(matrix, region.x, region.y, region.width, region.height, radius, alpha * 0.5F);
-        rtextCenter(matrix, "Бинд", region.x + innerPadding * size, centerY, 8.0F,
-            ct(Theme.mutedColor(), alpha));
+        String hint = "В Aura выбери ротацию «Нейро»";
+        rtextCenter(matrix, hint, region.x, centerY, 10.5F,
+            ct(Theme.mutedColor(), alpha * 0.85F));
 
-        float chipW = bindChipWidth * size;
-        float chipH = bindChipHeight * size;
-        float chipX = region.x + region.width - innerPadding * size - chipW;
+        float chipW = 150.0F * size;
+        float chipH = 26.0F * size;
+        float chipX = region.x + region.width - chipW;
         float chipY = centerY - chipH / 2.0F;
         RenderUtil.drawRoundedRect(matrix, chipX, chipY, chipW, chipH, chipH / 2.0F,
             Ui.withAlpha(Theme.segmentIdleBackground(), opaque(alpha)));
@@ -652,65 +659,12 @@ public final class NeuroAuraScreen extends Screen {
         }
 
         String label = binding ? "нажми клавишу…" : bindLabel();
-        float textW = Ui.width(textFont, label, 7.0F * size);
+        float textW = Ui.width(textFont, label, 10.0F * size);
         int tint = binding ? Theme.accent()
             : NeuroAura.instance.bind != GLFW.GLFW_KEY_UNKNOWN ? Theme.bindKey()
             : Theme.mutedColor();
-        rtextCenter(matrix, label, chipX + (chipW - textW) / 2.0F, centerY, 7.0F,
+        rtextCenter(matrix, label, chipX + (chipW - textW) / 2.0F, centerY, 10.0F,
             ct(tint, alpha));
-    }
-
-    private void drawPreview(Matrix4f matrix, Region region) {
-        float alpha = region.alpha;
-        drawCard(matrix, region.x, region.y, region.width, region.height, alpha);
-
-        List<float[]> points = List.of();
-        float left = region.x + innerPadding * size;
-        float headerY = region.y + 16.0F * size;
-        rtextCenter(matrix, "Точки попаданий", left, headerY, 7.2F,
-            ct(Theme.mutedColor(), alpha * 0.9F));
-        String count = Math.min(points.size(), maxHitDots) + " / " + maxHitDots;
-        float countW = Ui.width(textFont, count, 7.0F * size);
-        rtextCenter(matrix, count, region.x + region.width - innerPadding * size - countW,
-            headerY, 7.0F, ct(Theme.accent(), alpha));
-
-        float stageX = region.x + previewInset * size;
-        float stageY = region.y + previewHeader * size;
-        float stageW = region.width - previewInset * 2.0F * size;
-        float stageH = region.height - (previewHeader + previewFooter) * size;
-        float stageRadius = 8.0F * size;
-        RenderUtil.drawRoundedRect(matrix, stageX, stageY, stageW, stageH, stageRadius,
-            Ui.withAlpha(Theme.cardDisabled(), Math.round(170.0F * alpha)));
-        Ui.border(matrix, stageX, stageY, stageW, stageH, stageRadius, alpha * 0.3F);
-
-        if (region.hover > 0.01F) {
-            Ui.ring(matrix, stageX, stageY, stageW, stageH, stageRadius, Theme.accent(),
-                Math.round(36.0F * region.hover * alpha));
-        }
-
-        RenderUtil.drawGlow(matrix, stageX + stageW / 2.0F, stageY + stageH * 0.94F,
-            stageW * 0.34F, 1.6F, Ui.withAlpha(Theme.accent(), Math.round(24.0F * alpha)));
-
-        rtextCenter(matrix, "зажми и крути", left, region.y + region.height - 12.0F * size,
-            6.5F, ct(Theme.mutedColor(), alpha * 0.6F));
-
-        StevePreview.hitPoints(points);
-        StevePreview.requestNeutral(stageX, stageY, stageW, stageH, alpha);
-    }
-
-    private void drawHint(Matrix4f matrix, Region region) {
-        String hint = "В Aura выбери ротацию «Нейро»";
-        float width = Ui.width(textFont, hint, 7.5F * size);
-        rtextCenter(matrix, hint, region.x + (region.width - width) / 2.0F,
-            region.y + region.height / 2.0F, 7.5F, ct(Theme.mutedColor(), region.alpha * 0.85F));
-    }
-
-    private void drawCard(Matrix4f matrix, float x, float y, float width, float height,
-        float alpha) {
-        float radius = cardRadius * size;
-        RenderUtil.drawRoundedRect(matrix, x, y, width, height, radius,
-            Ui.withAlpha(Theme.cardBackground(), Math.round(246.0F * alpha)));
-        Ui.border(matrix, x, y, width, height, radius, alpha * 0.5F);
     }
 
     @Override
@@ -770,13 +724,11 @@ public final class NeuroAuraScreen extends Screen {
 
                 return true;
             }
-            case bind -> {
-                binding = !binding;
-                return true;
-            }
-            case preview -> {
-                binding = false;
-                rotating = true;
+            case footer -> {
+                if (insideLastFooterChip()) {
+                    binding = !binding;
+                }
+
                 return true;
             }
             case panel -> {
@@ -789,6 +741,18 @@ public final class NeuroAuraScreen extends Screen {
         }
     }
 
+    private boolean insideLastFooterChip() {
+        for (Region region : regions) {
+            if (region.type == RegionType.footer) {
+                float chipW = 150.0F * size;
+                float chipX = region.x + region.width - chipW;
+                return inside(lastMouseX, lastMouseY, chipX, region.y, chipW, region.height);
+            }
+        }
+
+        return false;
+    }
+
     private void runButton(int id) {
         switch (id) {
             case buttonRecord -> {
@@ -798,7 +762,13 @@ public final class NeuroAuraScreen extends Screen {
                     Neuro.startRecording();
                 }
             }
-            case buttonTrain -> Neuro.train(true);
+            case buttonTrain -> {
+                if (Neuro.training()) {
+                    Neuro.stopTraining();
+                } else {
+                    Neuro.train(true);
+                }
+            }
             case buttonFineTune -> Neuro.train(false);
             case buttonDelete -> {
                 if (deleteArmed()) {
@@ -808,7 +778,6 @@ public final class NeuroAuraScreen extends Screen {
                     deleteArmedUntil = System.currentTimeMillis() + deleteConfirmMillis;
                 }
             }
-            case buttonStop -> Neuro.stopTraining();
         }
     }
 
@@ -817,15 +786,26 @@ public final class NeuroAuraScreen extends Screen {
     }
 
     private void applySlider(int id, double mouseX) {
-        float knob = sliderKnob * size;
-        float x = panelX + (sidePadding + innerPadding) * size;
-        float width = (leftWidth - innerPadding * 2.0F) * size;
+        Region region = null;
 
-        if (width <= knob) {
+        for (Region candidate : regions) {
+            if (candidate.type == RegionType.slider && candidate.id == id) {
+                region = candidate;
+                break;
+            }
+        }
+
+        if (region == null) {
             return;
         }
 
-        float fraction = clamp01((float) ((mouseX - x - knob / 2.0F) / (width - knob)));
+        float knob = sliderKnob * size;
+
+        if (region.width <= knob) {
+            return;
+        }
+
+        float fraction = clamp01((float) ((mouseX - region.x - knob / 2.0F) / (region.width - knob)));
 
         if (id == sliderEpochs) {
             int steps = (maxEpochs - minEpochs) / epochStep;
@@ -848,7 +828,7 @@ public final class NeuroAuraScreen extends Screen {
         int bind = NeuroAura.instance.bind;
 
         if (bind == GLFW.GLFW_KEY_UNKNOWN) {
-            return "нет";
+            return "нет клавиши";
         }
 
         String name = InputUtil.fromKeyCode(new KeyInput(bind, 0, 0)).getLocalizedText()
@@ -863,18 +843,12 @@ public final class NeuroAuraScreen extends Screen {
             return true;
         }
 
-        if (rotating) {
-            StevePreview.rotate((float) deltaX, (float) deltaY);
-            return true;
-        }
-
         return super.mouseDragged(click, deltaX, deltaY);
     }
 
     @Override
     public boolean mouseReleased(Click click) {
         heldSlider = -1;
-        rotating = false;
         return super.mouseReleased(click);
     }
 
@@ -901,30 +875,6 @@ public final class NeuroAuraScreen extends Screen {
     @Override
     public boolean shouldPause() {
         return false;
-    }
-
-    private float dw(String value, float fontSize) {
-        return fontWidth(textFont, value, fontSize);
-    }
-
-    private float fontWidth(MsdfFont font, String value, float fontSize) {
-        return Ui.width(font, value, fontSize * size) / Math.max(0.01F, size);
-    }
-
-    private String fitTitle(MsdfFont font, String value, float fontSize, float maxWidth) {
-        if (fontWidth(font, value, fontSize) <= maxWidth) {
-            return value;
-        }
-
-        for (int cut = value.length() - 1; cut > 0; cut--) {
-            String candidate = value.substring(0, cut).stripTrailing() + "...";
-
-            if (fontWidth(font, candidate, fontSize) <= maxWidth) {
-                return candidate;
-            }
-        }
-
-        return "...";
     }
 
     private float capPx(MsdfFont font, float fontSize) {
@@ -959,6 +909,12 @@ public final class NeuroAuraScreen extends Screen {
 
     private static String glyph(int codepoint) {
         return String.valueOf((char) codepoint);
+    }
+
+    private static String formatClock(int totalSeconds) {
+        int minutes = totalSeconds / 60;
+        int seconds = totalSeconds % 60;
+        return minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
     }
 
     private static float pulse() {
@@ -1011,13 +967,13 @@ public final class NeuroAuraScreen extends Screen {
         dim(false),
         panel(false),
         close(true),
-        status(false),
+        goal(false),
         button(true),
-        params(false),
+        note(false),
+        spark(false),
+        modelLine(false),
         slider(true),
-        bind(true),
-        preview(true),
-        hint(false);
+        footer(true);
 
         private final boolean interactive;
 

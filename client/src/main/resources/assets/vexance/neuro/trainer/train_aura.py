@@ -36,7 +36,7 @@ BATCH = 32
 LR = 3.0e-3
 DEFAULT_HIDDEN = 64
 DEFAULT_MIX = 4
-MIN_SAMPLES = 24000
+MIN_SAMPLES = 600
 MIN_VAL_RUNS = 8
 ROWS_PER_MINUTE = 1200.0
 
@@ -57,7 +57,7 @@ def read_dataset(path):
         needed = ("t", "dyaw", "dpitch", "target", "session") + FEATURE_NAMES
         for name in needed:
             if name not in index:
-                fail("в {} нет колонки {}".format(os.path.basename(path), name))
+                return None
 
         rows = []
         for line in reader:
@@ -94,7 +94,11 @@ def load_rows(data_dir, datasets):
 
     rows = []
     for path in paths:
-        rows.extend(read_dataset(path))
+        loaded = read_dataset(path)
+        if loaded is None:
+            print("пропущен {}: старый формат".format(os.path.basename(path)), flush=True)
+            continue
+        rows.extend(loaded)
     if len(rows) < MIN_SAMPLES:
         fail("мало данных: {} строк, нужно {}".format(len(rows), MIN_SAMPLES))
     return rows
@@ -160,7 +164,11 @@ def make_batches(windows, batch_size, generator=None):
         yield [windows[index] for index in chunk]
 
 
-def pack_batch(batch, mean, std):
+def normalize_windows(windows, mean, std):
+    return [(normalize(features, mean, std), targets) for features, targets in windows]
+
+
+def pack_batch(batch):
     import torch
 
     lengths = [len(features) for features, _ in batch]
@@ -172,7 +180,7 @@ def pack_batch(batch, mean, std):
 
     for row, (feature_rows, target_rows) in enumerate(batch):
         length = len(feature_rows)
-        features[row, :length] = normalize(feature_rows, mean, std)
+        features[row, :length] = feature_rows
         targets[row, :length] = target_rows
         mask[row, :length] = 1.0
 
@@ -184,7 +192,7 @@ def pack_batch(batch, mean, std):
     )
 
 
-def evaluate(model, windows, mean, std, batch_size):
+def evaluate(model, windows, batch_size):
     import torch
 
     if not windows:
@@ -195,7 +203,7 @@ def evaluate(model, windows, mean, std, batch_size):
     weighted = 0
     with torch.no_grad():
         for batch in make_batches(windows, batch_size):
-            features, targets, mask, lengths = pack_batch(batch, mean, std)
+            features, targets, mask, lengths = pack_batch(batch)
             moving, logits, means, logsig, _ = model(features)
             loss = mixture_nll(moving, logits, means, logsig, targets, mask)
             count = int(mask.sum().item())
@@ -204,7 +212,7 @@ def evaluate(model, windows, mean, std, batch_size):
     return total / max(1, weighted)
 
 
-def train_seed(seed, train_windows, val_windows, mean, std, hidden, mixture,
+def train_seed(seed, train_windows, val_windows, hidden, mixture,
                epochs, init_state, yaw_limit, pitch_limit, total_samples, minutes, args):
     import torch
 
@@ -221,8 +229,8 @@ def train_seed(seed, train_windows, val_windows, mean, std, hidden, mixture,
 
     for epoch in range(1, epochs + 1):
         model.train()
-        for batch in make_batches(train_windows, BATCH, generator):
-            features, targets, mask, _ = pack_batch(batch, mean, std)
+        for batch in make_batches(train_windows, args.batch, generator):
+            features, targets, mask, _ = pack_batch(batch)
             optimizer.zero_grad()
             moving, logits, means, logsig, _ = model(features)
             loss = mixture_nll(moving, logits, means, logsig, targets, mask)
@@ -232,7 +240,7 @@ def train_seed(seed, train_windows, val_windows, mean, std, hidden, mixture,
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
             optimizer.step()
 
-        validation = evaluate(model, val_windows, mean, std, BATCH)
+        validation = evaluate(model, val_windows, args.batch)
         if math.isfinite(validation) and validation < best_loss:
             best_loss = validation
             best_state = {key: value.detach().clone() for key, value in model.state_dict().items()}
@@ -250,11 +258,11 @@ def train_seed(seed, train_windows, val_windows, mean, std, hidden, mixture,
 
     model.load_state_dict(best_state)
     model.eval()
-    validation = evaluate(model, val_windows, mean, std, BATCH)
+    validation = evaluate(model, val_windows, args.batch)
     if not math.isfinite(validation):
         validation = best_loss
 
-    payload = export_payload(model, mean, std, yaw_limit, pitch_limit, {
+    payload = export_payload(model, args.mean, args.std, yaw_limit, pitch_limit, {
         "validationLoss": round(float(validation), 6),
         "samples": int(total_samples),
         "minutes": round(float(minutes), 3),
@@ -269,12 +277,13 @@ def main():
     parser.add_argument("--data", required=True)
     parser.add_argument("--out", default="model.json")
     parser.add_argument("--datasets")
-    parser.add_argument("--epochs", type=int, default=60)
+    parser.add_argument("--epochs", type=int, default=25)
     parser.add_argument("--seeds", type=int, default=1)
     parser.add_argument("--init")
     parser.add_argument("--hidden", type=int, default=DEFAULT_HIDDEN)
     parser.add_argument("--mix", type=int, default=DEFAULT_MIX)
-    parser.add_argument("--patience", type=int, default=12)
+    parser.add_argument("--patience", type=int, default=6)
+    parser.add_argument("--batch", type=int, default=0)
     args = parser.parse_args()
     args.epochs = max(1, args.epochs)
     args.seeds = max(1, args.seeds)
@@ -293,6 +302,8 @@ def main():
     mean = feature_matrix.mean(axis=0)
     std = feature_matrix.std(axis=0)
     std[std < 1e-3] = 1.0
+    args.mean = mean
+    args.std = std
 
     sessions = group_sessions(rows)
     names = sorted(sessions)
@@ -326,6 +337,10 @@ def main():
     if len(val_windows) < MIN_VAL_RUNS:
         val_windows = val_windows or train_windows
 
+    train_windows = normalize_windows(train_windows, mean, std)
+    val_windows = normalize_windows(val_windows, mean, std)
+    args.batch = args.batch if args.batch > 0 else (128 if len(train_windows) <= 512 else BATCH)
+
     dyaw = np.asarray([row[3] for row in rows], dtype=np.float32)
     dpitch = np.asarray([row[4] for row in rows], dtype=np.float32)
     yaw_limit = float(np.clip(np.percentile(np.abs(dyaw), 99.5), 8.0, 45.0))
@@ -351,7 +366,7 @@ def main():
 
     for seed in range(1, args.seeds + 1):
         payload, validation = train_seed(
-            seed, train_windows, val_windows, mean, std, args.hidden, args.mix,
+            seed, train_windows, val_windows, args.hidden, args.mix,
             args.epochs, init_state, yaw_limit, pitch_limit, samples, minutes, args)
         if math.isfinite(validation) and validation < best_loss:
             best_loss = validation

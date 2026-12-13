@@ -65,8 +65,7 @@
     "IrcNametagMixin",
     "IrcTabMixin",
     "IrcTeamMixin",
-    "LivingEntityGlidingMixin",
-    "PlayerListHudAccessor"
+    "LivingEntityGlidingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

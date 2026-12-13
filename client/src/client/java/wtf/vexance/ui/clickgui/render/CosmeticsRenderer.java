@@ -42,10 +42,12 @@ public final class CosmeticsRenderer {
         style.rtextCenter(matrix, shown, region.x + 10.0F * size, region.y + region.height / 2.0F,
             7.5F, style.ct(color, region.alpha));
 
-        if (focused && blink()) {
+        if (focused) {
+            float pulse = 0.5F + 0.5F * (float) Math.sin(System.nanoTime() * 1.0E-9 * 5.7);
             float caret = region.x + 10.0F * size + Ui.width(gui.textFont, shown, 7.5F * size);
             RenderUtil.drawRoundedRect(matrix, caret, region.y + region.height / 2.0F - 5.5F * size,
-                size, 11.0F * size, 0.0F, Ui.withAlpha(Theme.accent(), opaque(region.alpha)));
+                size, 11.0F * size, 0.0F,
+                Ui.withAlpha(Theme.accent(), Math.round(opaque(region.alpha) * (0.45F + 0.55F * pulse))));
         }
 
         if (!gui.cosmeticStatus.isEmpty()) {

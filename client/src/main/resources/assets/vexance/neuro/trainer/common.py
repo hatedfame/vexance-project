@@ -75,6 +75,7 @@ class AimGRU(nn.Module):
 
 def mixture_nll(moving_logit, logits, means, logsig, target, mask):
     """NLL смеси с отдельной вероятностью "стоял на месте"."""
+    is_move = (target.abs().sum(-1) > MOVE_EPS).float()
     target = target.unsqueeze(-2)
     variance = torch.exp(2.0 * logsig)
     log_component = -0.5 * (
@@ -85,7 +86,6 @@ def mixture_nll(moving_logit, logits, means, logsig, target, mask):
     log_mixture = torch.logsumexp(log_weights + log_component, dim=-1)
 
     move_probability = torch.sigmoid(moving_logit).clamp(1e-6, 1.0 - 1e-6)
-    is_move = (target.abs().sum(-1) > MOVE_EPS).float()
     nll_move = -(torch.log(move_probability) + log_mixture)
     nll_still = -torch.log1p(-move_probability)
     nll = torch.where(is_move > 0.5, nll_move, nll_still)

@@ -64,22 +64,8 @@ public final class NeuroRotation {
             MathHelper.clamp(manager.getPitch() + this.step[1], -90.0F, 90.0F));
     }
 
-    public void updateAttackPlan(boolean hasTarget) {
-    }
-
-    public void reportBlockedAttack() {
-    }
-
     public void onAttackPerformed() {
         this.pilot.onAttack();
-    }
-
-    public boolean isAttackPlanReady() {
-        return false;
-    }
-
-    public boolean isAttackTimingActive() {
-        return false;
     }
 
     public void reset() {

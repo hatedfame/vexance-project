@@ -190,17 +190,14 @@ public final class Aura extends Module {
                 releaseTarget(false);
             }
             previousTarget = null;
-            NeuroAura.updateAttackPlan(false);
             return;
         }
         previousTarget = target;
 
-        NeuroAura.updateAttackPlan(neuro);
         rotateToTarget();
 
         if (reachDistance(target) > Math.min(range.number, 6.0F)
             || (!attackWhileEating.checked && mc.player.isUsingItem())) {
-            blockAttack(reachDistance(target) > Math.min(range.number, 6.0F) ? "дистанция" : "еда");
             return;
         }
 
@@ -212,11 +209,9 @@ public final class Aura extends Module {
             lastAttackTick = -1000;
         }
         if (mc.player.age - lastAttackTick < 10) {
-            blockAttack("кулдаун ауры");
             return;
         }
         if (rm.ticksSinceHit() < 1) {
-            blockAttack("пакет удара");
             return;
         }
 
@@ -226,13 +221,11 @@ public final class Aura extends Module {
             CombatHelper.Plan plan = CombatHelper.plan(target, Math.min(range.number, 6.0F),
                 onlyCrits, mc.options.jumpKey.isPressed());
             if (plan.hit == CombatHelper.Hit.wait) {
-                blockAttack("криты");
                 return;
             }
             verdict = CritBrain.Verdict.hit;
         } else {
             if (cooldown <= 0.9F) {
-                blockAttack("кулдаун оружия");
                 return;
             }
             if (!onlyCrits) {
@@ -249,12 +242,10 @@ public final class Aura extends Module {
                 input.canHitWhileUsing = attackWhileEating.checked;
                 verdict = CritBrain.evaluate(input);
                 if (verdict == CritBrain.Verdict.wait) {
-                    blockAttack("криты");
                     return;
                 }
                 if (verdict == CritBrain.Verdict.jump) {
                     CritBrain.doMotionJump(input.mode);
-                    blockAttack("прыжок");
                     return;
                 }
             }
@@ -269,27 +260,14 @@ public final class Aura extends Module {
 
         if (!throughWalls.checked && !RaycastUtil.rayTraceEntity(sentYaw, sentPitch,
             Math.min(range.number, 6.0F), target, false)) {
-            blockAttack("рейтрейс");
             return;
         }
 
         if ("ShardSecret".equals(rotationMode.selected.get(0)) && !ShardSecretRotationHelper.isReadyToAttack()) {
-            blockAttack("shard");
-            return;
-        }
-
-        if (neuro && NeuroAura.isAttackTimingActive() && !NeuroAura.isAttackPlanReady()) {
-            NeuroAura.reportBlockedAttack("сеть ждёт");
             return;
         }
 
         attack(verdict);
-    }
-
-    private void blockAttack(String reason) {
-        if ("Нейро".equals(rotationMode.selected.get(0)) && NeuroAura.isAttackTimingActive()) {
-            NeuroAura.reportBlockedAttack(reason);
-        }
     }
 
     private void attack(CritBrain.Verdict verdict) {

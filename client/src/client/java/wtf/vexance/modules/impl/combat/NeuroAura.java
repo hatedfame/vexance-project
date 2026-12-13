@@ -73,22 +73,6 @@ public final class NeuroAura extends Module {
         NeuroRotation.get().rotate(target);
     }
 
-    public static void updateAttackPlan(boolean hasTarget) {
-        NeuroRotation.get().updateAttackPlan(hasTarget);
-    }
-
-    public static boolean isAttackPlanReady() {
-        return NeuroRotation.get().isAttackPlanReady();
-    }
-
-    public static boolean isAttackTimingActive() {
-        return NeuroRotation.get().isAttackTimingActive();
-    }
-
-    public static void reportBlockedAttack(String reason) {
-        NeuroRotation.get().reportBlockedAttack();
-    }
-
     public static void onAttackPerformed() {
         NeuroRotation.get().onAttackPerformed();
     }

@@ -22,15 +22,15 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import wtf.vexance.combat.rotation.RotationManager;
+import wtf.vexance.modules.impl.world.FakePlayerEntity;
 
 final class NeuroRecorder {
-    static final int minTrainingRows = 24000;
+    static final int minTrainingRows = 600;
     static final int maxTargetDistance = 5;
     static final String[] featureNames = NeuroFeatures.names();
 
     private static final int attackTargetMemoryTicks = 60;
     private static final int flushIntervalRows = 256;
-    private static final double rowsPerMinute = 1200.0D;
     private static final String csvHeader = buildHeader();
     private static final int csvColumnCount = csvHeader.split(",").length;
 
@@ -51,11 +51,12 @@ final class NeuroRecorder {
     private int attackTick = -1;
     private boolean attackedThisTick;
     private boolean hasPreviousRotation;
+    private boolean fakeSession;
     private float lastYaw;
     private float lastPitch;
 
     private static String buildHeader() {
-        return "t,dyaw,dpitch,target,session," + String.join(",", NeuroFeatures.names());
+        return "t,dyaw,dpitch,target,session," + String.join(",", NeuroFeatures.names()) + ",fake";
     }
 
     static Path dataDirectory() {
@@ -76,6 +77,10 @@ final class NeuroRecorder {
 
     int attackCount() {
         return this.attackCount;
+    }
+
+    boolean isFakeSession() {
+        return this.fakeSession;
     }
 
     String startRecording(String name) {
@@ -117,6 +122,7 @@ final class NeuroRecorder {
             this.rowsSinceFlush = 0;
             this.attackedTargetId = this.attackTick = -1;
             this.attackedThisTick = this.hasPreviousRotation = false;
+            this.fakeSession = false;
             this.recording = true;
             this.writerRunning = true;
             this.tracker.reset();
@@ -148,13 +154,25 @@ final class NeuroRecorder {
 
         this.recording = false;
         this.stopWriterThread();
-        int usable = this.datasetPath == null ? this.recordedRows : countUsableRowsInFile(this.datasetPath);
         int total = countTotalUsableRows();
-        String remaining = formatRemainingForTraining(total);
-        return this.datasetName + ".csv: +" + formatMinutes(this.recordedRows) + " за сессию, всего "
-            + formatMinutes(usable) + " (" + rateDatasetSize(usable) + "), ударов " + this.attackCount
+        String remaining = total >= minTrainingRows ? null
+            : formatSeconds(minTrainingRows - total);
+
+        if (this.fakeSession) {
+            return this.datasetName + ".csv: +" + formatSeconds(this.recordedRows)
+                + " боя с фейком за сессию, всего " + total + " строк (цель " + minTrainingRows
+                + "), ударов " + this.attackCount + ", пропущено " + this.droppedRows
+                + (remaining == null ? "" : ". До обучения не хватает ещё " + remaining);
+        }
+
+        return this.datasetName + ".csv: +" + formatSeconds(this.recordedRows) + " за сессию, всего "
+            + formatSeconds(total) + " (" + rateDatasetSize(total) + "), ударов " + this.attackCount
             + ", пропущено " + this.droppedRows
             + (remaining == null ? "" : ". До обучения не хватает ещё " + remaining);
+    }
+
+    static String formatSeconds(int rows) {
+        return String.format(Locale.ROOT, "%.0f сек", rows / 20.0D);
     }
 
     private void writeRows(BufferedWriter writer) {
@@ -226,7 +244,12 @@ final class NeuroRecorder {
             this.attackCount++;
         }
 
-        this.queueRow(yawDelta, pitchDelta, target.getId(), NeuroFeatures.build(snapshot));
+        boolean fakeTarget = target instanceof FakePlayerEntity;
+        if (fakeTarget) {
+            this.fakeSession = true;
+        }
+
+        this.queueRow(yawDelta, pitchDelta, target.getId(), NeuroFeatures.build(snapshot), fakeTarget);
     }
 
     private LivingEntity findTarget(MinecraftClient client) {
@@ -254,7 +277,8 @@ final class NeuroRecorder {
         return target;
     }
 
-    private void queueRow(float yawDelta, float pitchDelta, int targetId, float[] features) {
+    private void queueRow(float yawDelta, float pitchDelta, int targetId, float[] features,
+        boolean fakeTarget) {
         StringBuilder builder = new StringBuilder(256);
         builder.append(this.tickCounter).append(',');
         appendFloat(builder, yawDelta, 4).append(',');
@@ -265,6 +289,8 @@ final class NeuroRecorder {
             builder.append(',');
             appendFloat(builder, feature, 5);
         }
+
+        builder.append(',').append(fakeTarget ? '1' : '0');
 
         if (this.rowQueue.offer(builder.toString())) {
             this.recordedRows++;
@@ -303,22 +329,64 @@ final class NeuroRecorder {
         }
     }
 
-    static String formatMinutes(int rows) {
-        return String.format(Locale.ROOT, "%.1f мин", rows / rowsPerMinute);
+    static int countFakeRows() {
+        int rows = 0;
+
+        try (Stream<Path> files = Files.list(dataDirectory())) {
+            for (Path file : files.filter(path -> path.getFileName().toString().endsWith(".csv")).toList()) {
+                rows += countFakeRowsInFile(file);
+            }
+        } catch (Exception ignored) {
+        }
+
+        return rows;
     }
 
-    static String formatRemainingForTraining(int rows) {
-        return rows >= minTrainingRows ? null : formatMinutes(minTrainingRows - rows);
+    private static int countFakeRowsInFile(Path file) {
+        int fake = 0;
+        int fakeIndex = -1;
+
+        try (Stream<String> lines = Files.lines(file)) {
+            Iterator<String> iterator = lines.iterator();
+
+            while (iterator.hasNext()) {
+                String line = iterator.next();
+
+                if (line.startsWith("t,")) {
+                    String[] names = line.split(",", -1);
+                    fakeIndex = -1;
+
+                    for (int index = 0; index < names.length; index++) {
+                        if ("fake".equals(names[index])) {
+                            fakeIndex = index;
+                        }
+                    }
+                    continue;
+                }
+
+                if (fakeIndex < 0 || line.isBlank()) {
+                    continue;
+                }
+
+                String[] fields = line.split(",", -1);
+                if (fields.length > fakeIndex && "1".equals(fields[fakeIndex])) {
+                    fake++;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
+        return fake;
     }
 
     static String rateDatasetSize(int rows) {
-        if (rows < 12000) {
+        if (rows < 300) {
             return "мало";
         } else if (rows < minTrainingRows) {
             return "маловато";
         }
 
-        return rows < 48000 ? "нормально" : "хорошо";
+        return rows < 1200 ? "нормально" : "хорошо";
     }
 
     static int countUsableRows(String name) {
@@ -423,7 +491,7 @@ final class NeuroRecorder {
                 .forEach(file -> {
                     int[] stats = analyzeDataset(file);
                     result.add(file.getFileName().toString().replaceFirst("\\.csv$", "")
-                        + " · " + formatMinutes(stats[0]) + " · " + rateDatasetSize(stats[0])
+                        + " · " + formatSeconds(stats[0]) + " · " + rateDatasetSize(stats[0])
                         + (stats[1] > 0 ? " · битых строк " + stats[1] : ""));
                 });
         } catch (Exception ignored) {

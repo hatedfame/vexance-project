@@ -24,7 +24,7 @@ final class NeuroTrainer {
     }
 
     private static final Pattern progressPattern = Pattern.compile(
-        "прогресс (\\d+)% эпоха (\\d+) val ([0-9.]+) лучший [0-9.]+");
+        "прогресс (\\d+)% эпоха (\\d+) val (-?[0-9.]+) лучший \\S+");
     private static final String torchCpuIndexUrl = "https://download.pytorch.org/whl/cpu";
     private static final String[] scriptFiles = {"common.py", "train_aura.py"};
 
@@ -32,6 +32,7 @@ final class NeuroTrainer {
     private final int seeds;
     private final Path initModel;
     private final Listener listener;
+    private final Thread shutdownHook;
     private volatile Process process;
 
     NeuroTrainer(int epochs, int seeds, Path initModel, Listener listener) {
@@ -39,13 +40,27 @@ final class NeuroTrainer {
         this.seeds = seeds;
         this.initModel = initModel;
         this.listener = listener;
+        this.shutdownHook = new Thread(this::killProcessTree, "neuro-trainer-shutdown");
+        Runtime.getRuntime().addShutdownHook(this.shutdownHook);
     }
 
     void stop() {
+        killProcessTree();
+    }
+
+    private void killProcessTree() {
         Process process = this.process;
-        if (process != null) {
-            process.destroy();
+
+        if (process == null || !process.isAlive()) {
+            return;
         }
+
+        try {
+            process.toHandle().descendants().forEach(ProcessHandle::destroyForcibly);
+        } catch (Exception ignored) {
+        }
+
+        process.destroyForcibly();
     }
 
     void run() {
@@ -54,6 +69,11 @@ final class NeuroTrainer {
             this.listener.onFinish(error);
         } catch (Exception exception) {
             this.listener.onFinish("Обучение сорвалось: " + exception);
+        } finally {
+            try {
+                Runtime.getRuntime().removeShutdownHook(this.shutdownHook);
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -114,7 +134,7 @@ final class NeuroTrainer {
         }
 
         if (!process.waitFor(40, TimeUnit.MINUTES)) {
-            process.destroyForcibly();
+            killProcessTree();
             return "Обучение зависло и было остановлено.";
         }
 

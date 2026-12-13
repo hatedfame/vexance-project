@@ -1,6 +1,8 @@
 package wtf.vexance.irc;
 
+import java.util.List;
 import java.util.Optional;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -15,14 +17,19 @@ public final class IrcNames {
     }
 
     public static Text decorate(Text original, String playerName) {
-        return decorateInternal(original, playerName, false);
+        return decorateInternal(original, playerName, false, true);
+    }
+
+    public static Text decorateTab(Text original, String playerName) {
+        return decorateInternal(original, playerName, false, false);
     }
 
     public static Text decorateFakePlayer(Text original, String playerName) {
-        return decorateInternal(original, playerName, true);
+        return decorateInternal(original, playerName, true, false);
     }
 
-    private static Text decorateInternal(Text original, String playerName, boolean forceMarked) {
+    private static Text decorateInternal(Text original, String playerName, boolean forceMarked,
+        boolean shimmerAllowed) {
         boolean marked = forceMarked
             ? wtf.vexance.config.IrcConfig.enabled && wtf.vexance.config.IrcConfig.showMarks
             : IrcService.isMarked(playerName);
@@ -42,8 +49,8 @@ public final class IrcNames {
             return output;
         }
 
-        boolean shimmer = forceMarked
-            ? wtf.vexance.config.IrcConfig.shimmer : IrcService.markedShimmer(playerName);
+        boolean shimmer = shimmerAllowed && (forceMarked
+            ? wtf.vexance.config.IrcConfig.shimmer : IrcService.markedShimmer(playerName));
 
         if (!shimmer) {
             output.append(original.copy());
@@ -96,6 +103,31 @@ public final class IrcNames {
 
     public static boolean isMarkedName(String playerName) {
         return IrcService.isMarked(playerName);
+    }
+
+    public static boolean hasLogo(Text text) {
+        return text != null && text.getString().startsWith(logoSlot);
+    }
+
+    public static Text withoutLogo(Text text) {
+        List<Text> siblings = text.getSiblings();
+
+        if (siblings.size() < 2) {
+            return Text.literal(text.getString().substring(logoSlot.length()));
+        }
+
+        MutableText remainder = Text.empty();
+        remainder.setStyle(text.getStyle());
+
+        for (int index = 1; index < siblings.size(); index++) {
+            remainder.append(siblings.get(index));
+        }
+
+        return remainder;
+    }
+
+    public static int logoSlotWidth(TextRenderer renderer) {
+        return renderer.getWidth(logoSlot);
     }
 
     public static float labelWidth(wtf.vexance.render.msdf.MsdfFont font, String playerName, float size) {

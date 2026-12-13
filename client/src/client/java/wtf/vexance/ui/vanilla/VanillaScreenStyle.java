@@ -191,7 +191,8 @@ public final class VanillaScreenStyle {
         float height) {
         float focus = hover(widget, widget.isFocused());
         int border = focus > 0.05F ? Theme.accent() : Theme.searchBorder();
-        int borderAlpha = Math.round((60.0F + 80.0F * focus) * opacity(widget));
+        float pulse = 0.5F + 0.5F * (float) Math.sin(System.nanoTime() * 1.0E-9 * 5.7);
+        int borderAlpha = Math.round((60.0F + 80.0F * focus + 20.0F * focus * pulse) * opacity(widget));
         Matrix4f matrix = RenderUtil.projection();
         drawOutline(matrix, x, y, width, height, fieldRadius, border, borderAlpha);
         RenderUtil.drawRoundedRect(matrix, x, y, width, height, fieldRadius,

@@ -13,11 +13,11 @@ import java.util.concurrent.Executors;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.text.Text;
+import wtf.vexance.modules.impl.world.FakePlayerEntity;
 
 public final class Neuro {
-    public static final int minAttacks = 20;
-    public static final int minSamples = 24000;
-    public static final int minMinutes = 20;
+    public static final int minSamples = 600;
     public static final int minEpochs = 10;
     public static final int maxEpochs = 400;
     public static final int minSeeds = 1;
@@ -25,8 +25,8 @@ public final class Neuro {
 
     private static final String defaultModel = "default";
     private static final String trainedModel = "trained";
-    private static final int defaultEpochs = 60;
-    private static final int defaultSeeds = 2;
+    private static final int defaultEpochs = 25;
+    private static final int defaultSeeds = 1;
     private static final long samplesRefreshMs = 2000L;
     private static final long modelsRefreshMs = 4000L;
     private static final int lossHistoryLimit = 512;
@@ -51,6 +51,7 @@ public final class Neuro {
     private static volatile NeuroTrainer trainer;
     private static volatile int datasetSamplesCache = -1;
     private static volatile long datasetSamplesAt;
+    private static volatile int fakeDatasetRowsCache;
     private static volatile List<ModelEntry> modelsCache = List.of();
     private static volatile long modelsCacheAt;
     private static int epochs = defaultEpochs;
@@ -76,11 +77,52 @@ public final class Neuro {
     public static void onTick(MinecraftClient client) {
         recorder.recordTick();
 
-        if (recorder.isRecording() && recorder.attackCount() >= minAttacks
-            && recorder.recordedRows() >= minSamples) {
-            recorder.stopRecording();
-            trainingStatus = "набрал " + minMinutes + " минут, запись остановлена";
+        if (!recorder.isRecording()) {
+            return;
         }
+
+        if (recorder.recordedRows() >= requiredRows()) {
+            recorder.stopRecording();
+
+            if (recorder.isFakeSession()) {
+                trainingStatus = "набрал 30 сек боя с фейком, запись остановлена";
+                chat("NeuroAura: хватит — 30 сек боя с фейком записано (" + minSamples
+                    + " строк). Теперь нажми «Обучить».");
+            } else {
+                trainingStatus = "набрал 30 сек боя, запись остановлена";
+                chat("NeuroAura: хватит — 30 сек боя записано (" + minSamples
+                    + " строк). Теперь нажми «Обучить».");
+            }
+        }
+    }
+
+    public static int requiredRows() {
+        return minSamples;
+    }
+
+    public static boolean fakeSessionActive() {
+        return recorder.isFakeSession() || fakeDatasetRows() >= minSamples;
+    }
+
+    public static int fakeDatasetRows() {
+        return fakeDatasetRowsCache;
+    }
+
+    private static boolean nearbyFakePlayer() {
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        if (client.player == null || client.world == null) {
+            return false;
+        }
+
+        for (net.minecraft.entity.Entity entity : client.world.getEntities()) {
+            if (entity instanceof FakePlayerEntity fake
+                && fake.isAlive() && fake.distanceTo(client.player) <= 6.0F) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static void onAttack(LivingEntity target) {
@@ -98,6 +140,10 @@ public final class Neuro {
 
     public static boolean hasModel() {
         return activeModel != null;
+    }
+
+    public static boolean trainedModelActive() {
+        return activeModel != null && !defaultModel.equals(activeModelName);
     }
 
     public static NeuroModel activeModel() {
@@ -294,7 +340,12 @@ public final class Neuro {
     public static float[] lossHistory() {
         int count = Math.min(lossCount, lossHistory.length);
         float[] copy = new float[count];
-        System.arraycopy(lossHistory, 0, copy, 0, count);
+        int start = lossCount - count;
+
+        for (int index = 0; index < count; index++) {
+            copy[index] = lossHistory[(start + index) % lossHistory.length];
+        }
+
         return copy;
     }
 
@@ -318,7 +369,10 @@ public final class Neuro {
         long now = System.currentTimeMillis();
         if (datasetSamplesCache < 0 || now - datasetSamplesAt > samplesRefreshMs) {
             datasetSamplesAt = now;
-            io.execute(() -> datasetSamplesCache = NeuroRecorder.countTotalUsableRows());
+            io.execute(() -> {
+                datasetSamplesCache = NeuroRecorder.countTotalUsableRows();
+                fakeDatasetRowsCache = NeuroRecorder.countFakeRows();
+            });
         }
 
         int cached = datasetSamplesCache;
@@ -341,13 +395,32 @@ public final class Neuro {
         wtf.vexance.modules.impl.combat.Aura.instance.enabled = false;
         String error = recorder.startRecording(datasetName());
         trainingStatus = error == null ? "запись идёт, бей руками" : error;
+
+        if (error == null) {
+            if (nearbyFakePlayer()) {
+                chat("NeuroAura: запись боя с фейком. Бей фейка ~30 сек (" + minSamples
+                    + " строк) — остановлю сама, когда хватит.");
+            } else {
+                chat("NeuroAura: запись боя идёт. Бейся ~30 сек (" + minSamples
+                    + " строк) — остановлю сама, когда хватит.");
+            }
+        }
+
         return error;
     }
 
     public static String stopRecording() {
         String summary = recorder.stopRecording();
         trainingStatus = summary;
+        chat("NeuroAura: " + summary);
         return summary;
+    }
+
+    private static void chat(String message) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null && client.player != null) {
+            client.player.sendMessage(Text.literal(message), false);
+        }
     }
 
     private static String datasetName() {
@@ -444,8 +517,9 @@ public final class Neuro {
             trainingLoss = loss;
             trainingSeed = Math.min(seeds, (int) Math.floor(fraction * seeds) + 1);
 
-            if (lossCount < lossHistory.length && Float.isFinite(loss)) {
-                lossHistory[lossCount++] = loss;
+            if (Float.isFinite(loss)) {
+                lossHistory[lossCount % lossHistory.length] = loss;
+                lossCount++;
             }
         }
 
@@ -458,6 +532,7 @@ public final class Neuro {
         public void onModel(String json) {
             if (registerTrainedModel(json)) {
                 trainingStatus = "модель готова";
+                chat("NeuroAura: модель обучена и включена. В Aura выбери ротацию «Нейро».");
             }
         }
 

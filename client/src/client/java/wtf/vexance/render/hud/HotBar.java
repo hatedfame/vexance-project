@@ -16,15 +16,15 @@ import wtf.vexance.render.msdf.MsdfFont;
 
 public final class HotBar {
     private static final int slotCount = 9;
-    private static final float padding = 8.0F;
-    private static final float slotSize = 22.0F;
-    private static final float slotGap = 3.5F;
-    private static final float meterHeight = 10.0F;
-    private static final float meterGap = 4.5F;
-    private static final float levelWidth = 30.0F;
-    private static final float levelGap = 6.0F;
+    private static final float padding = 10.0F;
+    private static final float slotSize = 28.0F;
+    private static final float slotGap = 4.0F;
+    private static final float meterHeight = 12.0F;
+    private static final float meterGap = 5.0F;
+    private static final float levelWidth = 38.0F;
+    private static final float levelGap = 8.0F;
     private static final float bottomMargin = 4.0F;
-    private static final float radius = 12.0F;
+    private static final float radius = 14.0F;
     private static final char iconHeart = '\uE356';
     private static final char iconFood = '\uE24F';
     private static final float foodMax = 20.0F;

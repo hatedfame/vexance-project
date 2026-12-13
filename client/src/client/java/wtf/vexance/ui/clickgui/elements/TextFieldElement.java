@@ -1,7 +1,10 @@
 package wtf.vexance.ui.clickgui.elements;
 
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.input.CharInput;
 import org.joml.Matrix4f;
+import wtf.vexance.render.Motion;
 import wtf.vexance.render.RenderUtil;
 import wtf.vexance.render.Theme;
 import wtf.vexance.render.Ui;
@@ -10,8 +13,15 @@ import wtf.vexance.ui.clickgui.ClickGuiStyle;
 import static wtf.vexance.ui.clickgui.ClickGuiStyle.*;
 
 public final class TextFieldElement {
+    private static final float typedCharDuration = 0.22F;
+    private static final float caretPulseSpeed = 5.7F;
+
     private final ClickGuiModernScreen gui;
     private final ClickGuiStyle style;
+    private final Map<String, Float> focusAnims = new HashMap<>();
+    private String lastFocusedValue = "";
+    private String typedValue = "";
+    private long lastTypedAt;
 
     public TextFieldElement(ClickGuiModernScreen gui) {
         this.gui = gui;
@@ -20,25 +30,63 @@ public final class TextFieldElement {
 
     public void drawField(Matrix4f matrix, float x, float y, float width, float height,
         String value, String placeholder, boolean focused, float alpha) {
+        long now = System.nanoTime();
+        float focusProgress = focusAnims.compute(placeholder, (key, current) ->
+            Motion.damp(current == null ? 0.0F : current, focused ? 1.0F : 0.0F, 12.0F,
+                gui.frameDelta));
         RenderUtil.drawRoundedRect(matrix, x, y, width, height, 5.0F * size,
             Ui.withAlpha(Theme.boxBackground(), opaque(alpha)));
-        Ui.border(matrix, x, y, width, height, 5.0F * size, focused ? alpha : alpha * 0.5F);
+        Ui.border(matrix, x, y, width, height, 5.0F * size,
+            alpha * (0.5F + 0.5F * focusProgress));
 
-        if (focused) {
+        if (focusProgress > 0.01F) {
             Ui.ring(matrix, x, y, width, height, 5.0F * size, Theme.accent(),
-                Math.round(150.0F * alpha));
+                Math.round(150.0F * alpha * focusProgress));
         }
 
         boolean empty = value.isEmpty() && !focused;
         String shown = empty ? placeholder : value;
         int color = empty ? Theme.boxPlaceholder() : Theme.boxText();
-        style.rtextCenter(matrix, shown, x + 8.0F * size, y + height / 2.0F, 7.0F, style.ct(color, alpha));
+        float textX = x + 8.0F * size;
+        float centerY = y + height / 2.0F;
 
-        if (focused && blink()) {
+        if (focused) {
+            if (!value.isEmpty() && value.length() == lastFocusedValue.length() + 1
+                && value.startsWith(lastFocusedValue)) {
+                typedValue = value;
+                lastTypedAt = now;
+            }
+
+            lastFocusedValue = value;
+        }
+
+        float typedAge = lastTypedAt == 0L ? 1.0F : (now - lastTypedAt) / 1_000_000_000.0F;
+        boolean animateLast = focused && !value.isEmpty() && typedValue.equals(value)
+            && typedAge < typedCharDuration;
+
+        if (animateLast) {
+            float progress = Math.min(1.0F, typedAge / typedCharDuration);
+            float ease = 1.0F - (1.0F - progress) * (1.0F - progress);
+            int lastStart = value.offsetByCodePoints(0,
+                value.codePointCount(0, value.length()) - 1);
+            String prefix = value.substring(0, lastStart);
+            String lastChar = value.substring(lastStart);
+            style.rtextCenter(matrix, prefix, textX, centerY, 7.0F, style.ct(color, alpha));
+            float charX = textX + Ui.width(gui.textFont, prefix, 7.0F * size);
+            int charColor = Ui.mix(Theme.accent(), color, ease);
+            style.rtextCenter(matrix, lastChar, charX, centerY + (1.0F - ease) * 2.0F * size, 7.0F,
+                style.ct(charColor, alpha * (0.35F + 0.65F * ease)));
+        } else {
+            style.rtextCenter(matrix, shown, textX, centerY, 7.0F, style.ct(color, alpha));
+        }
+
+        if (focused) {
+            float pulse = 0.5F + 0.5F * (float) Math.sin(now * 1.0E-9 * caretPulseSpeed);
             float textW = Ui.width(gui.textFont, shown, 7.0F * size);
-            RenderUtil.drawRoundedRect(matrix, x + 8.0F * size + textW + 1.5F * size,
+            RenderUtil.drawRoundedRect(matrix, textX + textW + 1.5F * size,
                 y + (height - 8.0F * size) / 2.0F, 1.0F * size, 8.0F * size, 0.0F,
-                Ui.withAlpha(Theme.boxText(), opaque(alpha)));
+                Ui.withAlpha(Theme.boxText(),
+                    Math.round(opaque(alpha) * (0.45F + 0.55F * pulse))));
         }
     }
 
