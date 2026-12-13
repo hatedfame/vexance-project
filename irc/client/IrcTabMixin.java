@@ -2,24 +2,30 @@ package wtf.vexance.mixin;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.PlayerListHud;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import wtf.vexance.config.HudConfig;
 import wtf.vexance.irc.IrcNames;
 import wtf.vexance.modules.impl.world.FakePlayer;
+import wtf.vexance.render.RenderUtil;
+import wtf.vexance.render.Theme;
+import wtf.vexance.render.Ui;
+import wtf.vexance.render.msdf.Msdf;
+import wtf.vexance.render.msdf.MsdfFont;
 import wtf.vexance.ui.Modules;
 
 @Mixin(PlayerListHud.class)
 public class IrcTabMixin {
+    private static final float tabLogoSize = 15.0F;
+    private static final float tabTextCenterOffset = 4.5F;
+
     @Inject(method = "collectPlayerEntries", at = @At("RETURN"), cancellable = true)
     private void vexance$addFakePlayer(CallbackInfoReturnable<List<PlayerListEntry>> info) {
         if (!(Modules.fakePlayer instanceof FakePlayer fakePlayer)) {
@@ -53,18 +59,36 @@ public class IrcTabMixin {
         boolean fakePlayer = Modules.fakePlayer instanceof FakePlayer fake
             && fake.isTabListEntry(entry);
         Text decorated = fakePlayer ? IrcNames.decorateFakePlayer(original, playerName)
-            : IrcNames.decorate(original, playerName);
+            : IrcNames.decorateTab(original, playerName);
 
         if (decorated != original) {
             info.setReturnValue(decorated);
         }
     }
 
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private void vexance$customTab(DrawContext context, int width, Scoreboard scoreboard,
-        ScoreboardObjective objective, CallbackInfo info) {
-        if (HudConfig.hudEnabled) {
-            info.cancel();
+    @Redirect(method = "render", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/DrawContext;drawTextWithShadow(Lnet/minecraft/client/font/TextRenderer;Lnet/minecraft/text/Text;III)V"))
+    private void vexance$tabName(DrawContext context, TextRenderer renderer, Text text, int x,
+        int y, int color) {
+        if (!IrcNames.hasLogo(text)) {
+            context.drawTextWithShadow(renderer, text, x, y, color);
+            return;
         }
+
+        int slotWidth = IrcNames.logoSlotWidth(renderer);
+        context.drawTextWithShadow(renderer, IrcNames.withoutLogo(text), x + slotWidth, y, color);
+        float centerX = x + slotWidth / 2.0F;
+        float centerY = y + tabTextCenterOffset;
+        RenderUtil.submit(() -> {
+            MsdfFont logoFont = Msdf.font("logo");
+
+            if (logoFont != null && logoFont.isLoaded()) {
+                int logoColor = Ui.mix(Theme.accent(), 0xFFFFFFFF, 0.35F);
+                Ui.glyph(RenderUtil.projection(), logoFont, IrcNames.logoGlyph, centerX - 0.6F,
+                    centerY, tabLogoSize, logoColor);
+                Ui.glyph(RenderUtil.projection(), logoFont, IrcNames.logoGlyph, centerX + 0.6F,
+                    centerY, tabLogoSize, logoColor);
+            }
+        });
     }
 }
