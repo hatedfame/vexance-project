@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/announce", "destination": "/api/index?op=announce" },
+    { "source": "/leave", "destination": "/api/index?op=leave" },
+    { "source": "/room/:room", "destination": "/api/index?op=room&room=:room" },
+    { "source": "/health", "destination": "/api/index?op=health" },
+    { "source": "/admin", "destination": "/api/index?op=admin" },
+    { "source": "/admin/", "destination": "/api/index?op=admin" },
+    { "source": "/admin/data", "destination": "/api/index?op=admin/data" },
+    { "source": "/admin/data/", "destination": "/api/index?op=admin/data" }
+  ]
+}
