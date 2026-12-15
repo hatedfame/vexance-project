@@ -112,12 +112,6 @@ public final class ImagePipeline {
     }
 
     private static InputStream openTextureStream(Identifier textureId) throws IOException {
-        InputStream external = ExternalAssets.open(textureId);
-
-        if (external != null) {
-            return external;
-        }
-
         return MinecraftClient.getInstance().getResourceManager()
             .getResource(textureId).orElseThrow().getInputStream();
     }

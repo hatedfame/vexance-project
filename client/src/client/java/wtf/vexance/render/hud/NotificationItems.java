@@ -93,7 +93,8 @@ public final class NotificationItems {
     private static Entry loadEntry(String itemName, String fileStem) {
         Identifier textureId = Identifier.of("vexance", "textures/notifications/" + fileStem + ".png");
 
-        try (InputStream inputStream = wtf.vexance.render.image.ExternalAssets.open(textureId)) {
+        try (InputStream inputStream = MinecraftClient.getInstance().getResourceManager()
+                .getResource(textureId).orElseThrow().getInputStream()) {
             NativeImage source = NativeImage.read(inputStream);
             int[] gradient = dominantGradient(source);
             NativeImage scaled = downscaled(source, textureSize);

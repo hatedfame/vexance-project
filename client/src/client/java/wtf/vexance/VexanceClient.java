@@ -49,7 +49,6 @@ public class VexanceClient implements ClientModInitializer {
         ConfigStore.load();
         ThemeStore.load();
         wtf.vexance.render.Warnings.auditTheme();
-        wtf.vexance.render.image.ExternalAssets.downloadAsync();
         Neuro.initialize();
         autoloadPending = !ConfigStore.autoload.isBlank();
         System.out.println("[" + ClientInfo.clientName + "] " + ProtectionInfo.getUsername()
