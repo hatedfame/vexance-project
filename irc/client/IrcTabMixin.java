@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wtf.vexance.irc.IrcNames;
+import wtf.vexance.modules.impl.player.FakeDonate;
 import wtf.vexance.modules.impl.world.FakePlayer;
 import wtf.vexance.render.RenderUtil;
 import wtf.vexance.render.Theme;
@@ -23,7 +24,10 @@ import wtf.vexance.ui.Modules;
 
 @Mixin(PlayerListHud.class)
 public class IrcTabMixin {
-    private static final float tabLogoSize = 15.0F;
+    private static final float tabLogoSize = 12.0F;
+    private static final float tabLogoLighten = 0.45F;
+    private static final float tabLogoShadowOffset = 1.0F;
+    private static final int tabLogoShadowAlpha = 170;
     private static final float tabTextCenterOffset = 4.5F;
 
     @Inject(method = "collectPlayerEntries", at = @At("RETURN"), cancellable = true)
@@ -56,10 +60,15 @@ public class IrcTabMixin {
         }
 
         String playerName = entry.getProfile().name();
+        Text fakeDonateText = original;
+        if (Modules.fakeDonate instanceof FakeDonate fakeDonate) {
+            fakeDonateText = fakeDonate.tabName(entry, original);
+        }
+
         boolean fakePlayer = Modules.fakePlayer instanceof FakePlayer fake
             && fake.isTabListEntry(entry);
-        Text decorated = fakePlayer ? IrcNames.decorateFakePlayer(original, playerName)
-            : IrcNames.decorateTab(original, playerName);
+        Text decorated = fakePlayer ? IrcNames.decorateFakePlayer(fakeDonateText, playerName)
+            : IrcNames.decorateTab(fakeDonateText, playerName);
 
         if (decorated != original) {
             info.setReturnValue(decorated);
@@ -83,11 +92,12 @@ public class IrcTabMixin {
             MsdfFont logoFont = Msdf.font("logo");
 
             if (logoFont != null && logoFont.isLoaded()) {
-                int logoColor = Ui.mix(Theme.accent(), 0xFFFFFFFF, 0.35F);
-                Ui.glyph(RenderUtil.projection(), logoFont, IrcNames.logoGlyph, centerX - 0.6F,
-                    centerY, tabLogoSize, logoColor);
-                Ui.glyph(RenderUtil.projection(), logoFont, IrcNames.logoGlyph, centerX + 0.6F,
-                    centerY, tabLogoSize, logoColor);
+                int logoColor = Ui.mix(Theme.accent(), 0xFFFFFFFF, tabLogoLighten);
+                Ui.glyph(RenderUtil.projection(), logoFont, IrcNames.logoGlyph,
+                    centerX + tabLogoShadowOffset, centerY + tabLogoShadowOffset, tabLogoSize,
+                    Ui.withAlpha(0x000000, tabLogoShadowAlpha));
+                Ui.glyph(RenderUtil.projection(), logoFont, IrcNames.logoGlyph, centerX, centerY,
+                    tabLogoSize, logoColor);
             }
         });
     }

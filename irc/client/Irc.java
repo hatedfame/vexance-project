@@ -14,6 +14,8 @@ public final class Irc extends Module {
             Setting.check("Метки", true),
             Setting.check("Анонимно", false),
             Setting.check("Переливание", true));
+
+        settings.get(2).visibleWhen(() -> settings.get(0).checked);
     }
 
     @Override
