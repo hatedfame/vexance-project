@@ -28,6 +28,17 @@ public final class Sounds extends Module {
             Setting.sound("Звук переключения", HudConfig.soundGuiSwitch, VexanceSounds.switchOptions()),
             Setting.check("При уведомлении", true),
             Setting.sound("Звук уведомления", HudConfig.soundNotification, VexanceSounds.notifyOptions()));
+
+        settings.get(1).visibleWhen(() -> settings.get(0).checked);
+        settings.get(3).visibleWhen(() -> settings.get(2).checked);
+        settings.get(5).visibleWhen(() -> settings.get(4).checked);
+        settings.get(7).visibleWhen(() -> settings.get(6).checked);
+        settings.get(9).visibleWhen(() -> settings.get(8).checked);
+        settings.get(11).visibleWhen(() -> settings.get(10).checked);
+        settings.get(13).visibleWhen(() -> settings.get(12).checked);
+        settings.get(15).visibleWhen(() -> settings.get(14).checked);
+        settings.get(17).visibleWhen(() -> settings.get(16).checked);
+        settings.get(19).visibleWhen(() -> settings.get(18).checked);
     }
 
     @Override

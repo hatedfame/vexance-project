@@ -22,6 +22,11 @@ public final class Hud extends Module {
             Setting.check("Стаффлист", HudConfig.stafflistEnabled),
             Setting.check("TargetHud", HudConfig.targetHudEnabled),
             Setting.check("Scoreboard", HudConfig.scoreboardEnabled));
+
+        settings.get(3).visibleWhen(() -> settings.get(2).checked);
+        settings.get(4).visibleWhen(() -> settings.get(2).checked);
+        settings.get(5).visibleWhen(() -> settings.get(2).checked);
+        settings.get(6).visibleWhen(() -> settings.get(2).checked);
     }
 
     @Override

@@ -101,21 +101,7 @@ public final class MenuServers {
     }
 
     public static ResourceTexture icon(Entry entry) {
-        String address = entry.address.toLowerCase(Locale.ROOT);
-
-        if (address.contains("dexland")) {
-            return icon("server_dexland");
-        }
-
-        if (address.contains("funtime")) {
-            return icon("server_funtime");
-        }
-
         return null;
-    }
-
-    private static ResourceTexture icon(String name) {
-        return new ResourceTexture(Identifier.of("vexance", "textures/gui/menu/" + name + ".png"));
     }
 
     private static Entry copy(Entry source) {

@@ -65,6 +65,7 @@
     "IrcNametagMixin",
     "IrcTabMixin",
     "IrcTeamMixin",
+    "InactivityFpsLimiterMixin",
     "LivingEntityGlidingMixin"
   ],
   "injectors": {

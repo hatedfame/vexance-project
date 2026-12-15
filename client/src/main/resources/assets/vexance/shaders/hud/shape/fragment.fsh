@@ -44,7 +44,24 @@ void main() {
         float edgeY = max(fwidth(vUV.y), 0.0001);
         float dpx = min(min(vUV.x, 1.0 - vUV.x) / edgeX,
             min(vUV.y, 1.0 - vUV.y) / edgeY);
-        alpha = 1.0 - smoothstep(0.0, 1.4, dpx);
+        alpha = smoothstep(0.0, 0.6, dpx);
+    } else if (vShape.z < 6.5 && vShape.z > 5.5) {
+        float edge = max(fwidth(dist), 0.5);
+        float circleEdge = 1.0 - smoothstep(vShape.x - edge, vShape.x + edge, dist);
+        vec2 delta = pixelPos - center;
+        float angle = atan(delta.y, delta.x);
+        float span = vShape.w - vShape.y;
+        float rel = mod(angle - vShape.y, 6.2831853);
+        float angular = 1.0;
+
+        if (span < 6.2831853) {
+            float aa = max(fwidth(rel), 0.0001);
+            float startEdge = smoothstep(0.0, aa, rel);
+            float endEdge = 1.0 - smoothstep(span - aa, span, rel);
+            angular = startEdge * endEdge;
+        }
+
+        alpha = circleEdge * angular;
     } else {
         float pad = vShape.y * 0.5 + 2.0;
         vec2 halfSize = max(vSize * 0.5 - vec2(pad), vec2(0.0001));

@@ -28,6 +28,7 @@ public final class ShapePipeline {
 
     private static final int modeQuad = 4;
     private static final int modeOutline = 5;
+    private static final int modePie = 6;
 
     private static final int maxShapes = 128;
     private static final int batchBytes = maxShapes * uniformSize;
@@ -49,6 +50,11 @@ public final class ShapePipeline {
     public static void circle(Matrix4f matrix, float centerX, float centerY, float radius,
         int color) {
         draw(matrix, centerX, centerY, radius, 0.0F, modeCircle, color);
+    }
+
+    public static void pie(Matrix4f matrix, float centerX, float centerY, float radius,
+        float startRad, float endRad, int color) {
+        draw(matrix, centerX, centerY, radius, startRad, modePie, color, endRad);
     }
 
     public static void ring(Matrix4f matrix, float centerX, float centerY, float radius,
@@ -194,10 +200,10 @@ public final class ShapePipeline {
             e = y3 - y0 + h * y3;
         }
 
-        out.set(a, b, 0.0F, c,
-            d, e, 0.0F, f,
+        out.set(a, d, 0.0F, g,
+            b, e, 0.0F, h,
             0.0F, 0.0F, 1.0F, 0.0F,
-            g, h, 0.0F, 1.0F);
+            c, f, 0.0F, 1.0F);
         return true;
     }
 

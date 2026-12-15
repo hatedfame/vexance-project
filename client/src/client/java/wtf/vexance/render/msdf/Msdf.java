@@ -26,7 +26,13 @@ public final class Msdf {
 
     public static MsdfFont font(String name) {
         ensure();
-        return base(name);
+        MsdfFont result = base(name);
+
+        if (result == null) {
+            wtf.vexance.render.Warnings.warn("font:" + name, "шрифт не загрузился: " + name);
+        }
+
+        return result;
     }
 
     public static void applyActive() {

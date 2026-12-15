@@ -10,6 +10,7 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.HashMap;
@@ -27,7 +28,7 @@ import wtf.vexance.render.Batching;
 import wtf.vexance.render.RenderUtil;
 
 public final class ImagePipeline {
-    private static final int uniformDataSize = 128;
+    private static final int uniformDataSize = 144;
     private static final int slotCount = 4096;
     private static final Identifier avatarId = Identifier.of("vexance", "textures/ui/avatar.png");
     private static final Identifier generatedWhiteId = Identifier.of("vexance", "generated/white");
@@ -61,12 +62,26 @@ public final class ImagePipeline {
         float width, float height, float uvLeft, float uvTop, float uvRight, float uvBottom,
         float radius, float alpha) {
         drawRegion(texture, matrix, x, y, width, height, uvLeft, uvTop, uvRight, uvBottom,
-            radius, alpha, FilterMode.LINEAR);
+            radius, alpha, FilterMode.LINEAR, 0xFFFFFFFF);
     }
 
     public static void drawRegion(GpuTextureView texture, Matrix4f matrix, float x, float y,
         float width, float height, float uvLeft, float uvTop, float uvRight, float uvBottom,
         float radius, float alpha, FilterMode filter) {
+        drawRegion(texture, matrix, x, y, width, height, uvLeft, uvTop, uvRight, uvBottom,
+            radius, alpha, filter, 0xFFFFFFFF);
+    }
+
+    public static void drawRegionTinted(GpuTextureView texture, Matrix4f matrix, float x, float y,
+        float width, float height, float uvLeft, float uvTop, float uvRight, float uvBottom,
+        float radius, float alpha, int color) {
+        drawRegion(texture, matrix, x, y, width, height, uvLeft, uvTop, uvRight, uvBottom,
+            radius, alpha, FilterMode.LINEAR, color);
+    }
+
+    private static void drawRegion(GpuTextureView texture, Matrix4f matrix, float x, float y,
+        float width, float height, float uvLeft, float uvTop, float uvRight, float uvBottom,
+        float radius, float alpha, FilterMode filter, int tintColor) {
         if (texture == null || width <= 0.0F || height <= 0.0F || alpha <= 0.001F) {
             return;
         }
@@ -85,11 +100,26 @@ public final class ImagePipeline {
         uniformData.putFloat(0.0F).putFloat(HudConfig.cornerSmoothing).putFloat(0.0F)
             .putFloat(0.0F);
         uniformData.putFloat(uvLeft).putFloat(uvTop).putFloat(uvRight).putFloat(uvBottom);
+        uniformData.putFloat((tintColor >> 16 & 0xFF) / 255.0F)
+            .putFloat((tintColor >> 8 & 0xFF) / 255.0F)
+            .putFloat((tintColor & 0xFF) / 255.0F)
+            .putFloat((tintColor >>> 24) / 255.0F);
         uniformData.flip();
 
         GpuSampler gpusampler = RenderSystem.getSamplerCache().get(filter);
         Batching.image(pipeline, dummyVertexBuffer, uniformBuffer, texture, gpusampler,
             uniformData, RenderUtil.scissorRect());
+    }
+
+    private static InputStream openTextureStream(Identifier textureId) throws IOException {
+        InputStream external = ExternalAssets.open(textureId);
+
+        if (external != null) {
+            return external;
+        }
+
+        return MinecraftClient.getInstance().getResourceManager()
+            .getResource(textureId).orElseThrow().getInputStream();
     }
 
     public static GpuTextureView load(Identifier textureId) {
@@ -99,12 +129,13 @@ public final class ImagePipeline {
             return cached;
         }
 
-        try (InputStream inputstream = MinecraftClient.getInstance().getResourceManager()
-                .getResource(textureId).orElseThrow().getInputStream()) {
+        try (InputStream inputstream = openTextureStream(textureId)) {
             GpuTextureView view = upload(NativeImage.read(inputstream), textureId.toString(), 1);
             loaded.put(textureId, view);
             return view;
         } catch (Exception exception) {
+            wtf.vexance.render.Warnings.warn("texture:" + textureId,
+                "текстура не загрузилась: " + textureId);
             loaded.put(textureId, null);
             return null;
         }
@@ -179,8 +210,7 @@ public final class ImagePipeline {
             return cached;
         }
 
-        try (InputStream inputstream = MinecraftClient.getInstance().getResourceManager()
-                .getResource(textureId).orElseThrow().getInputStream()) {
+        try (InputStream inputstream = openTextureStream(textureId)) {
             NativeImage image = NativeImage.read(inputstream);
             NativeImage reduced = reduce(image, factor);
             GpuTextureView view = upload(reduced, textureId + "-frosted", 1);

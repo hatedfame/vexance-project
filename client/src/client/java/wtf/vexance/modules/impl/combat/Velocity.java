@@ -17,6 +17,9 @@ public final class Velocity extends Module {
             Setting.slider("Горизонталь", 0.0F, 100.0F, 5.0F, 100.0F, "%"),
             Setting.slider("Вертикаль", 0.0F, 100.0F, 5.0F, 100.0F, "%"),
             Setting.slider("Шанс", 0.0F, 100.0F, 5.0F, 100.0F, "%"));
+
+        settings.get(1).visibleWhen(() -> !settings.get(0).checked);
+        settings.get(2).visibleWhen(() -> !settings.get(0).checked);
     }
 
     private static Velocity current() {

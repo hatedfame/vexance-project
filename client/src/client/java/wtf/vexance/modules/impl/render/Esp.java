@@ -36,11 +36,12 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector4f;
 import wtf.vexance.config.EspConfig;
+import wtf.vexance.helpers.tracers.SkeletonTracer;
+import wtf.vexance.ui.Modules;
 import wtf.vexance.config.NametagConfig;
 import wtf.vexance.mixin.GameRendererAccessor;
 import wtf.vexance.modules.Module;
@@ -149,6 +150,13 @@ public final class Esp extends Module {
             Setting.color("Цвет заливки", 0xFF57A6FF & 0xFFFFFF),
             Setting.slider("Прозрачность заливки", 0.02F, 0.5F, 0.01F, 0.12F, null),
             Setting.check("Скелет", false));
+
+        settings.get(4).visibleWhen(() -> !settings.get(3).checked || settings.get(16).checked);
+        settings.get(6).visibleWhen(() -> settings.get(5).checked || settings.get(7).checked);
+        settings.get(8).visibleWhen(() -> settings.get(5).checked || settings.get(7).checked);
+        settings.get(12).visibleWhen(() -> settings.get(11).selected.contains("Скругленный"));
+        settings.get(14).visibleWhen(() -> settings.get(13).checked);
+        settings.get(15).visibleWhen(() -> settings.get(13).checked);
     }
 
     private Setting settingName(String name) {
@@ -253,7 +261,7 @@ public final class Esp extends Module {
                 continue;
             }
 
-            drawSkeleton(living, current, partial, EspConfig.color);
+            SkeletonTracer.draw(living, current, partial, EspConfig.color);
         }
     }
 
@@ -298,6 +306,10 @@ public final class Esp extends Module {
             / (float) Math.max(client.getWindow().getFramebufferHeight(), 1);
         projection.set(new Matrix4f()
             .perspective((float) Math.toRadians(fov), aspect, 0.05F, 1000.0F)).mul(view);
+    }
+
+    public static Matrix4f viewProjection() {
+        return projection;
     }
 
     public static float[] projectedEntityBox(Entity entity, Vec3d current, float width, float height) {
@@ -392,6 +404,11 @@ public final class Esp extends Module {
         previewOriginY = previewY;
         previewAlign = true;
         setClip(previewX, previewY, previewX + previewW, previewY + previewH);
+
+        if (Modules.esp instanceof Esp espModule) {
+            espModule.sync();
+        }
+
         List<EnchLine> gear = previewGear();
         List<EffectLine> effects = previewEffects();
         float distance = EspConfig.distanceText ? previewDistance : -1.0F;
@@ -603,41 +620,6 @@ public final class Esp extends Module {
             thickness, color);
         ShapePipeline.quadRect(matrix, boxX + boxW - thickness, boxY + boxH - length, thickness,
             length, color);
-    }
-
-    private static void drawSkeleton(LivingEntity entity, Vec3d current, float partial, int color) {
-        float height = entity.getHeight();
-        float width = entity.getWidth();
-        float yaw = (float) Math.toRadians(entity.getLerpedYaw(partial));
-        Vec3d side = new Vec3d(Math.cos(yaw), 0.0D, Math.sin(yaw));
-
-        Vec3d head = current.add(0.0D, height * 0.93D, 0.0D);
-        Vec3d neck = current.add(0.0D, height * 0.76D, 0.0D);
-        Vec3d pelvis = current.add(0.0D, height * 0.5D, 0.0D);
-        Vec3d leftShoulder = neck.add(side.multiply(width * 0.34D));
-        Vec3d rightShoulder = neck.subtract(side.multiply(width * 0.34D));
-        Vec3d leftHip = pelvis.add(side.multiply(width * 0.2D));
-        Vec3d rightHip = pelvis.subtract(side.multiply(width * 0.2D));
-        Vec3d leftHand = leftShoulder.add(0.0D, -height * 0.32D, 0.0D);
-        Vec3d rightHand = rightShoulder.add(0.0D, -height * 0.32D, 0.0D);
-        Vec3d leftFoot = leftHip.add(0.0D, -height * 0.5D, 0.0D);
-        Vec3d rightFoot = rightHip.add(0.0D, -height * 0.5D, 0.0D);
-
-        int lineColor = Ui.withAlpha(color, 235);
-        int shadow = Ui.withAlpha(0x000000, 140);
-        bone(head, neck, lineColor, shadow);
-        bone(neck, pelvis, lineColor, shadow);
-        bone(leftShoulder, rightShoulder, lineColor, shadow);
-        bone(leftHip, rightHip, lineColor, shadow);
-        bone(leftShoulder, leftHand, lineColor, shadow);
-        bone(rightShoulder, rightHand, lineColor, shadow);
-        bone(leftHip, leftFoot, lineColor, shadow);
-        bone(rightHip, rightFoot, lineColor, shadow);
-    }
-
-    private static void bone(Vec3d from, Vec3d to, int color, int shadow) {
-        GizmoDrawing.line(from, to, shadow, 2.6F).ignoreOcclusion();
-        GizmoDrawing.line(from, to, color, 1.4F).ignoreOcclusion();
     }
 
     private static void line(float[] a, float[] b, float thickness, int color) {

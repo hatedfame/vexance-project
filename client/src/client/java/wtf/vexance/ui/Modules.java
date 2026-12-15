@@ -26,7 +26,6 @@ import wtf.vexance.modules.impl.hud.Hud;
 import wtf.vexance.modules.impl.hud.HitMarkerModule;
 import wtf.vexance.modules.impl.hud.HotBar;
 import wtf.vexance.modules.impl.hud.TntTimer;
-import wtf.vexance.modules.impl.movement.AutoJump;
 import wtf.vexance.modules.impl.movement.ElytraFly;
 import wtf.vexance.modules.impl.movement.FastClimb;
 import wtf.vexance.modules.impl.movement.Flight;
@@ -40,7 +39,9 @@ import wtf.vexance.modules.impl.movement.Spider;
 import wtf.vexance.modules.impl.player.AutoEat;
 import wtf.vexance.modules.impl.player.AttackRange;
 import wtf.vexance.modules.impl.player.ChinaHat;
+import wtf.vexance.modules.impl.player.AutoSwap;
 import wtf.vexance.modules.impl.player.ClickPearl;
+import wtf.vexance.modules.impl.player.FakeDonate;
 import wtf.vexance.modules.impl.pve.BaseFinder;
 import wtf.vexance.modules.impl.pve.ClanUpgrade;
 import wtf.vexance.modules.impl.player.Fullbright;
@@ -64,6 +65,8 @@ import wtf.vexance.modules.impl.render.Optimization;
 import wtf.vexance.modules.impl.render.Removals;
 import wtf.vexance.modules.impl.render.Sky;
 import wtf.vexance.modules.impl.render.Trail;
+import wtf.vexance.modules.impl.render.TargetEsp;
+import wtf.vexance.modules.impl.render.Trajectory;
 import wtf.vexance.modules.impl.render.Sounds;
 import wtf.vexance.modules.impl.render.VolumetricFog;
 import wtf.vexance.modules.impl.world.CameraClip;
@@ -72,6 +75,7 @@ import wtf.vexance.modules.impl.world.NoWeather;
 import wtf.vexance.modules.impl.world.Freecam;
 import wtf.vexance.modules.impl.world.FtRegions;
 import wtf.vexance.modules.impl.world.Hitboxes;
+import wtf.vexance.Vexance;
 import wtf.vexance.modules.impl.world.KillEffect;
 import wtf.vexance.modules.impl.world.Particles;
 
@@ -94,7 +98,6 @@ public final class Modules {
     public static final Module speed;
     public static final Module elytraFly;
     public static final Module flight;
-    public static final Module autoJump;
     public static final Module safeWalk;
     public static final Module noSlow;
     public static final Module fastClimb;
@@ -115,8 +118,10 @@ public final class Modules {
     public static final Module missDetector;
     public static final Module attackRange;
     public static final Module chinaHat;
+    public static final Module autoSwap;
     public static final Module clickPearl;
     public static final Module shulkerPreview;
+    public static final Module fakeDonate;
     public static final Module particles;
     public static final Module killEffect;
     public static final Module hitboxes;
@@ -130,6 +135,8 @@ public final class Modules {
     public static final Module optimization;
     public static final Module jumpCircle;
     public static final Module trail;
+    public static final Module trajectory;
+    public static final Module targetEsp;
     public static final Module sky;
     public static final Module volumetricFog;
     public static final Module esp;
@@ -154,7 +161,9 @@ public final class Modules {
         espCategory = categories.size() - 1;
 
         aura = register(Aura.instance);
-        neuroAura = register(NeuroAura.instance);
+        if (Vexance.neuroAuraEnabled) {
+            neuroAura = register(NeuroAura.instance);
+        }
         elytraTarget = register(new ElytraTarget());
         velocity = register(new Velocity());
         hitboxExpand = register(new HitboxExpand());
@@ -168,7 +177,6 @@ public final class Modules {
         speed = register(new Speed());
         elytraFly = register(new ElytraFly());
         flight = register(Flight.instance);
-        autoJump = register(AutoJump.instance);
         safeWalk = register(SafeWalk.instance);
         noSlow = register(NoSlow.instance);
         fastClimb = register(FastClimb.instance);
@@ -190,8 +198,10 @@ public final class Modules {
         missDetector = register(new MissDetector());
         attackRange = register(new AttackRange());
         chinaHat = register(new ChinaHat());
+        autoSwap = register(new AutoSwap());
         clickPearl = register(new ClickPearl());
         shulkerPreview = register(new ShulkerPreview());
+        fakeDonate = register(new FakeDonate());
         particles = register(new Particles());
         killEffect = register(new KillEffect());
         hitboxes = register(new Hitboxes());
@@ -205,6 +215,8 @@ public final class Modules {
         optimization = register(new Optimization());
         jumpCircle = register(new JumpCircle());
         trail = register(new Trail());
+        trajectory = register(new Trajectory());
+        targetEsp = register(new TargetEsp());
         sounds = register(new Sounds());
         sky = register(new Sky());
         volumetricFog = register(new VolumetricFog());

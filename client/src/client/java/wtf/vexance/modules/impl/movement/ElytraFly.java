@@ -25,6 +25,11 @@ public final class ElytraFly extends Module {
             Setting.slider("Вертикальная скорость", 1.0F, 20.0F, 0.5F, 6.0F, "б/с"),
             Setting.slider("Скорость буста", 5.0F, 30.0F, 0.5F, 14.0F, "б/с"),
             Setting.check("Автозапуск", true));
+
+        settings.get(1).visibleWhen(() -> settings.get(0).selected.contains(rageMode));
+        settings.get(2).visibleWhen(() -> settings.get(0).selected.contains(rageMode));
+        settings.get(3).visibleWhen(() -> settings.get(0).selected.contains(rageMode));
+        settings.get(4).visibleWhen(() -> !settings.get(0).selected.contains(rageMode));
     }
 
     @Override

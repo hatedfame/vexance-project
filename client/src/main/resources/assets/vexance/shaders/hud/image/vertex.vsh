@@ -9,6 +9,7 @@ layout(std140) uniform ImageData {
     float _pad1;
     float _pad2;
     vec4 uTail;
+    vec4 uTint;
 };
 
 out vec2 vLocal;

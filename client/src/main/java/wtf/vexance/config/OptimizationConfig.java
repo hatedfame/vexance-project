@@ -6,8 +6,16 @@ public final class OptimizationConfig {
     public static float blockEntityDistance = 48.0F;
     public static boolean simplifyParticles = true;
     public static int backgroundFps = 15;
+    public static boolean chunkPriority = true;
+    public static boolean pipelineWarmup = true;
+    public static boolean adaptiveBlur = true;
+    public static boolean blurSuppressed;
 
     private OptimizationConfig() {
+    }
+
+    public static boolean isBlurSuppressed() {
+        return enabled && adaptiveBlur && blurSuppressed;
     }
 
     public static boolean simplifiesParticles() {

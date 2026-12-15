@@ -72,6 +72,10 @@ public final class AutoTotem extends Module {
             Setting.check("Возвращать предмет", true),
             Setting.slider("Задержка", 0.0F, 300.0F, 25.0F, 50.0F, "мс"),
             Setting.check("Стоп движение", true));
+
+        settings.get(2).visibleWhen(() -> settings.get(healthCheckSetting).checked);
+        settings.get(7).visibleWhen(() -> settings.get(modeSetting).selected.contains(modeLegit));
+        settings.get(8).visibleWhen(() -> settings.get(modeSetting).selected.contains(modeLegit));
     }
 
     public static boolean movementFrozen() {

@@ -23,6 +23,8 @@ public final class Sky extends Module {
             Setting.slider("Скорость", 0.1F, 3.0F, 0.05F, 1.0F, ""),
             Setting.slider("Прозрачность", 0.1F, 1.0F, 0.05F, 1.0F, ""),
             Setting.color("Цвет", 0x947AFF));
+
+        settings.get(2).visibleWhen(() -> !settings.get(0).selected.contains("Облака"));
     }
 
     @Override

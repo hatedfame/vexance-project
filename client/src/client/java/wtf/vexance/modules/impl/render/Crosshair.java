@@ -12,6 +12,10 @@ public final class Crosshair extends Module {
             Setting.slider("Толщина", 1.0F, 4.0F, 0.1F, 2.0F, null),
             Setting.slider("Сброс", 0.1F, 1.0F, 0.05F, 0.5F, null),
             Setting.check("Статический", true));
+
+        settings.get(1).visibleWhen(() -> settings.get(0).selected.contains("Кругляш"));
+        settings.get(2).visibleWhen(() -> settings.get(0).selected.contains("Кругляш"));
+        settings.get(3).visibleWhen(() -> settings.get(0).selected.contains("Кругляш"));
     }
 
     @Override

@@ -144,6 +144,10 @@ public final class ModulesLayout {
         float[] cursors = {y, y};
 
         for (Setting setting : module.settings) {
+            if (!setting.isVisible()) {
+                continue;
+            }
+
             int column = paired && cursors[1] < cursors[0] ? 1 : 0;
             float h = rowHeight(setting, columnW);
             float rx = x + (column == 1 ? columnW + 12.0F : 0.0F);
@@ -185,6 +189,10 @@ public final class ModulesLayout {
         float[] cursors = {0.0F, 0.0F};
 
         for (Setting setting : module.settings) {
+            if (!setting.isVisible()) {
+                continue;
+            }
+
             int column = paired && cursors[1] < cursors[0] ? 1 : 0;
             cursors[column] += rowHeight(setting, columnW) + 12.0F;
         }
@@ -196,7 +204,7 @@ public final class ModulesLayout {
     public float rowHeight(Setting setting, float w) {
         return switch (setting.type) {
             case MODES -> 12.0F + 18.0F * modeLines(setting, w);
-            case SLIDER -> 26.0F;
+            case SLIDER, RANGE -> 26.0F;
             case CHECK -> 16.0F;
             case TEXT -> 32.0F;
             case COLOR -> 16.0F;

@@ -9,6 +9,7 @@ layout(std140) uniform ImageData {
     float _pad1;
     float _pad2;
     vec4 uTail;
+    vec4 uTint;
 };
 
 in vec2 vLocal;
@@ -38,5 +39,5 @@ void main() {
     }
 
     vec4 tex = texture(Sampler0, vUV);
-    fragColor = vec4(tex.rgb, tex.a * alpha * vAlpha);
+    fragColor = vec4(tex.rgb * uTint.rgb, tex.a * alpha * vAlpha * uTint.a);
 }

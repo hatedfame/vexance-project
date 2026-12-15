@@ -46,6 +46,9 @@ public final class ConfigCodec {
 
                 if (setting.type == Setting.Type.SLIDER) {
                     spec.addProperty("number", setting.number);
+                } else if (setting.type == Setting.Type.RANGE) {
+                    spec.addProperty("low", setting.low);
+                    spec.addProperty("high", setting.high);
                 } else if (setting.type == Setting.Type.CHECK) {
                     spec.addProperty("checked", setting.checked);
                 } else if (setting.type == Setting.Type.TEXT) {
@@ -288,6 +291,11 @@ public final class ConfigCodec {
             case SLIDER -> {
                 float number = spec.get("number").getAsFloat();
                 setting.number = Math.max(setting.min, Math.min(setting.max, number));
+            }
+            case RANGE -> {
+                setting.low = spec.has("low") ? spec.get("low").getAsFloat() : setting.low;
+                setting.high = spec.has("high") ? spec.get("high").getAsFloat() : setting.high;
+                setting.normalizeRange();
             }
             case CHECK -> {
                 setting.checked = spec.get("checked").getAsBoolean();

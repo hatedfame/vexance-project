@@ -80,7 +80,10 @@ public final class HudScreens {
         boolean tabOpen = client.currentScreen == null && client.options.playerListKey.isPressed();
         boolean chatOpen = client.currentScreen instanceof ChatScreen;
         RenderUtil.hudLayer = true;
-        Crosshair.render();
+
+        if (client.currentScreen == null) {
+            Crosshair.render();
+        }
 
         if (!tabOpen) {
             if (!chatOpen) {
@@ -96,11 +99,8 @@ public final class HudScreens {
             Cooldowns.render();
             Scoreboard.render();
 
-            if (!chatOpen) {
-                TargetHud.render();
-                Notifications.render();
-            }
-
+            TargetHud.render();
+            Notifications.render();
             EditHint.render();
         }
 

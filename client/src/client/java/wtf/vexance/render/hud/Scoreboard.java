@@ -15,6 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix4f;
 import wtf.vexance.config.HudConfig;
+import wtf.vexance.modules.impl.player.FakeDonate;
 import wtf.vexance.render.Motion;
 import wtf.vexance.render.RenderUtil;
 import wtf.vexance.render.Theme;
@@ -26,6 +27,7 @@ import wtf.vexance.render.layout.HudLayout.Slot;
 import wtf.vexance.render.layout.HudScreens;
 import wtf.vexance.render.msdf.Msdf;
 import wtf.vexance.render.msdf.MsdfFont;
+import wtf.vexance.ui.Modules;
 
 public final class Scoreboard {
     private static final float margin = 8.0F;
@@ -247,6 +249,10 @@ public final class Scoreboard {
             }
             Team team = scoreboard.getScoreHolderTeam(entry.owner());
             Text name = team != null ? Team.decorateName(team, entry.name()) : entry.name();
+            if (Modules.fakeDonate instanceof FakeDonate fakeDonate) {
+                name = fakeDonate.scoreboardLine(name);
+            }
+
             List<Seg> segments = flatten(name);
             float nameWidth = widthOf(segments, 8.5F);
             rows.add(new Row(segments, nameWidth, showScore

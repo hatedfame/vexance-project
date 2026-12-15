@@ -30,6 +30,11 @@ public final class JumpCircle extends Module {
             Setting.slider("Время", 0.3F, 2.0F, 0.1F, 0.8F, "с"),
             Setting.slider("Прозрачность", 0.05F, 1.0F, 0.05F, 0.8F, null),
             Setting.color("Цвет", 0xFF4EA6FF));
+
+        settings.get(2).visibleWhen(() -> settings.get(0).checked || settings.get(1).checked);
+        settings.get(3).visibleWhen(() -> settings.get(0).checked || settings.get(1).checked);
+        settings.get(4).visibleWhen(() -> settings.get(0).checked || settings.get(1).checked);
+        settings.get(5).visibleWhen(() -> settings.get(0).checked || settings.get(1).checked);
     }
 
     @Override

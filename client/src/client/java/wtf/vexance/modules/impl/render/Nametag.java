@@ -45,6 +45,8 @@ public final class Nametag extends Module {
             Setting.choice("Тип", "Классический", "Классический", "Современный"),
             Setting.check("Фон неймтега", true),
             Setting.check("Пинг", false));
+
+        settings.get(5).visibleWhen(() -> settings.get(4).selected.contains("Классический"));
     }
 
     @Override

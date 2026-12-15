@@ -6,7 +6,7 @@ import wtf.vexance.render.RenderUtil;
 
 public final class HudDrag {
     private static final String[] stack = {
-        "notifications", "target", "scoreboard", "cooldowns", "stafflist",
+        "watermark", "notifications", "target", "scoreboard", "cooldowns", "stafflist",
         "effects", "media", "keybinds"};
     private static final float clickSlop = 3.0F;
 

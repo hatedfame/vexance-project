@@ -16,7 +16,6 @@ public final class MenuBackdrop {
     private static final int menuBackdropColor = 0xFF0E1118;
     private static final float aspectRatio = 16.0F / 9.0F;
     private static final ResourceTexture[] wallpapers = new ResourceTexture[wallpaperFiles.length];
-    private static final ResourceTexture[] wallpaperThumbs = new ResourceTexture[wallpaperFiles.length];
 
     private static int shownWallpaper = -1;
     private static int previousWallpaper = -1;
@@ -38,19 +37,10 @@ public final class MenuBackdrop {
     public static ResourceTexture wallpaper(int index) {
         if (wallpapers[index] == null) {
             wallpapers[index] = new ResourceTexture(Identifier.of("vexance",
-                "textures/gui/menu/" + wallpaperFiles[index] + ".png"));
+                "textures/system/" + wallpaperFiles[index] + ".png"));
         }
 
         return wallpapers[index];
-    }
-
-    public static ResourceTexture wallpaperThumb(int index) {
-        if (wallpaperThumbs[index] == null) {
-            wallpaperThumbs[index] = new ResourceTexture(Identifier.of("vexance",
-                "textures/gui/menu/thumb_" + wallpaperFiles[index] + ".png"));
-        }
-
-        return wallpaperThumbs[index];
     }
 
     public static void frosted(Matrix4f matrix, float x, float y, float width, float height,

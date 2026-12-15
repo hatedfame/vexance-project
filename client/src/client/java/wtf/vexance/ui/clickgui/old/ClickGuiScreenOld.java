@@ -161,6 +161,7 @@ public class ClickGuiScreenOld extends Screen {
     private float dragOffsetX;
     private float dragOffsetY;
     private Setting activeSlider;
+    private boolean activeRangeHigh;
 
     private float centerX;
     private float centerY;
@@ -1658,29 +1659,45 @@ private float hudMockScale() {
     private void drawSlider(Matrix4f matrix, Region region) {
         Setting setting = (Setting) region.owner;
         float span = setting.max - setting.min;
-        float fraction = span <= 0.0F ? 0.0F : clamp01((setting.number - setting.min) / span);
+        boolean range = setting.type == Setting.Type.RANGE;
+        float lowFraction = span <= 0.0F ? 0.0F
+            : clamp01(((range ? setting.low : setting.number) - setting.min) / span);
+        float highFraction = range && span > 0.0F
+            ? clamp01((setting.high - setting.min) / span) : lowFraction;
+        float[] fractions = range ? new float[]{lowFraction, highFraction}
+            : new float[]{lowFraction};
         float trackHeight = 3.0F * size;
         float trackY = region.y + (region.height - trackHeight) / 2.0F;
+        float travel = region.width - 7.0F * size;
 
         RenderUtil.drawRoundedRect(matrix, region.x, trackY, region.width, trackHeight,
             trackHeight / 2.0F, Ui.withAlpha(Theme.trackRest(), opaque(region.alpha)));
 
-        if (fraction > 0.005F) {
-            RenderUtil.drawRoundedRect(matrix, region.x, trackY, region.width * fraction,
+        if (range) {
+            if (highFraction > lowFraction) {
+                RenderUtil.drawRoundedRect(matrix,
+                    region.x + 3.5F * size + lowFraction * travel, trackY,
+                    (highFraction - lowFraction) * travel, trackHeight, trackHeight / 2.0F,
+                    Ui.withAlpha(Theme.accent(), opaque(region.alpha)));
+            }
+        } else if (lowFraction > 0.005F) {
+            RenderUtil.drawRoundedRect(matrix, region.x, trackY, region.width * lowFraction,
                 trackHeight, trackHeight / 2.0F, Ui.withAlpha(Theme.accent(), opaque(region.alpha)));
         }
 
         float scale = pointer(region) ? 1.2F : 1.0F;
         float centerY = trackY + trackHeight / 2.0F;
-        float travel = region.width - 7.0F * size;
-        float thumbX = region.x + 3.5F * size + fraction * travel;
-        float halo = 10.0F * size * scale;
 
-        RenderUtil.drawRoundedRect(matrix, thumbX - halo / 2.0F, centerY - halo / 2.0F, halo,
-            halo, halo / 2.0F, Ui.withAlpha(Theme.accent(), Math.round(26.0F * region.alpha)));
-        float thumb = 7.0F * size * scale;
-        RenderUtil.drawRoundedRect(matrix, thumbX - thumb / 2.0F, centerY - thumb / 2.0F, thumb,
-            thumb, thumb / 2.0F, Ui.withAlpha(0xF8F9FF, opaque(region.alpha)));
+        for (float fraction : fractions) {
+            float thumbX = region.x + 3.5F * size + fraction * travel;
+            float halo = 10.0F * size * scale;
+
+            RenderUtil.drawRoundedRect(matrix, thumbX - halo / 2.0F, centerY - halo / 2.0F, halo,
+                halo, halo / 2.0F, Ui.withAlpha(Theme.accent(), Math.round(26.0F * region.alpha)));
+            float thumb = 7.0F * size * scale;
+            RenderUtil.drawRoundedRect(matrix, thumbX - thumb / 2.0F, centerY - thumb / 2.0F, thumb,
+                thumb, thumb / 2.0F, Ui.withAlpha(0xF8F9FF, opaque(region.alpha)));
+        }
     }
 
     private void drawCheck(Matrix4f matrix, Region region) {
@@ -1857,6 +1874,10 @@ private float hudMockScale() {
             module.expand = snapDamp(module.expand, module.expanded ? 1.0F : 0.0F, 14.0F, delta);
 
             for (Setting setting : module.settings) {
+                if (!setting.isVisible()) {
+                    continue;
+                }
+
                 if (setting.type == Setting.Type.CHECK) {
                     setting.anim = snapDamp(setting.anim, setting.checked ? 1.0F : 0.0F, 20.0F, delta);
                 }
@@ -2064,6 +2085,10 @@ private float hudMockScale() {
         float block = headGap;
 
         for (Setting setting : module.settings) {
+            if (!setting.isVisible()) {
+                continue;
+            }
+
             block += setting.type == Setting.Type.CHECK ? checkGap : fieldGap;
 
             switch (setting.type) {
@@ -2082,7 +2107,7 @@ private float hudMockScale() {
 
                     block += 16.0F;
                 }
-                case SLIDER -> {
+                case SLIDER, RANGE -> {
                     add(contentX, settingsTop + block, contentW, labelHeight, RegionType.field,
                         setting, null, alpha);
                     block += labelHeight + labelGap;
@@ -2858,6 +2883,8 @@ private float hudMockScale() {
             }
             case slider -> {
                 activeSlider = (Setting) region.owner;
+                activeRangeHigh = activeSlider.type == Setting.Type.RANGE
+                    && isHighRangeHandle(region, mouseX);
                 applySlider(region, mouseX);
                 return true;
             }
@@ -2941,6 +2968,7 @@ private float hudMockScale() {
     public boolean mouseReleased(Click click) {
         draggingWindow = false;
         activeSlider = null;
+        activeRangeHigh = false;
         activeSettingsSlider = -1;
         StevePreview.release();
 
@@ -3946,10 +3974,54 @@ private float hudMockScale() {
             return;
         }
 
+        float value = sliderValueAt(region, mouseX);
+
+        if (setting.type == Setting.Type.RANGE) {
+            boolean aligned = setting.low == setting.high;
+
+            if (activeRangeHigh) {
+                if (aligned && value < setting.low) {
+                    setting.low = value;
+                    setting.high = value;
+                } else {
+                    setting.high = clamp(value, setting.low, setting.max);
+                }
+            } else if (aligned && value > setting.high) {
+                setting.low = value;
+                setting.high = value;
+            } else {
+                setting.low = clamp(value, setting.min, setting.high);
+            }
+
+            setting.normalizeRange();
+        } else {
+            setting.number = value;
+        }
+    }
+
+    private boolean isHighRangeHandle(Region region, double mouseX) {
+        Setting setting = (Setting) region.owner;
+        float value = sliderValueAt(region, mouseX);
+
+        if (setting.low == setting.high) {
+            return value >= setting.low;
+        }
+
+        return Math.abs(value - setting.high) < Math.abs(value - setting.low);
+    }
+
+    private float sliderValueAt(Region region, double mouseX) {
+        Setting setting = (Setting) region.owner;
+        float span = setting.max - setting.min;
+
+        if (span <= 0.0F || region.width <= 0.0F) {
+            return setting.min;
+        }
+
         float fraction = clamp01((float) ((mouseX - region.x) / region.width));
         double raw = setting.min + fraction * span;
         double value = Math.round(raw / setting.step) * setting.step;
-        setting.number = (float) clamp((float) value, setting.min, setting.max);
+        return clamp((float) value, setting.min, setting.max);
     }
 
     private Region sliderRegion(Setting setting) {
@@ -4039,6 +4111,10 @@ private float hudMockScale() {
         float block = headGap;
 
         for (Setting setting : module.settings) {
+            if (!setting.isVisible()) {
+                continue;
+            }
+
             block += (setting.type == Setting.Type.CHECK ? checkGap : fieldGap)
                 + settingHeight(setting);
         }
@@ -4049,7 +4125,7 @@ private float hudMockScale() {
     private static float settingHeight(Setting setting) {
         return switch (setting.type) {
             case MODES -> labelHeight + labelGap + 16.0F;
-            case SLIDER -> labelHeight + labelGap + 12.0F;
+            case SLIDER, RANGE -> labelHeight + labelGap + 12.0F;
             case TEXT, COLOR -> labelHeight + labelGap + 22.0F;
             case CHECK -> 12.0F;
             case BIND -> labelHeight;
@@ -4078,17 +4154,28 @@ private float hudMockScale() {
         return switch (setting.type) {
             case MODES -> setting.selected.size() + " / " + setting.options.length;
             case SLIDER -> formatNumber(setting) + (setting.unit == null ? "" : " " + setting.unit);
+            case RANGE -> formatRange(setting);
             case BIND -> setting.bindLabel();
             default -> null;
         };
     }
 
     private static String formatNumber(Setting setting) {
+        return formatValue(setting, setting.number);
+    }
+
+    private static String formatRange(Setting setting) {
+        String unit = setting.unit == null ? "" : " " + setting.unit;
+        return formatValue(setting, setting.low) + " – "
+            + formatValue(setting, setting.high) + unit;
+    }
+
+    private static String formatValue(Setting setting, float value) {
         if (setting.step < 1.0F) {
-            return String.format(Locale.ROOT, "%.1f", setting.number);
+            return String.format(Locale.ROOT, "%.1f", value);
         }
 
-        return String.valueOf(Math.round(setting.number));
+        return String.valueOf(Math.round(value));
     }
 
     private static String fit(MsdfFont font, String value, float size, float maxWidth) {

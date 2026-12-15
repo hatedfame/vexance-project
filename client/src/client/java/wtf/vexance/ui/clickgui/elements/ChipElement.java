@@ -56,6 +56,8 @@ public final class ChipElement {
                 region.height / 2.0F, Theme.accent(), Math.round(170.0F * anim * region.alpha));
         }
 
+        wtf.vexance.render.Warnings.checkContrast("chip",
+            Ui.mix(Theme.mutedColor(), Theme.accent(), anim), fill);
         float textW = Ui.width(gui.textFont, label, 7.0F * size);
         style.rtextCenter(matrix, label, region.x + (region.width - textW) / 2.0F,
             region.y + region.height / 2.0F, 7.0F,

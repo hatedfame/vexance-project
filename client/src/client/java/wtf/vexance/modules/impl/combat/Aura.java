@@ -3,6 +3,7 @@ package wtf.vexance.modules.impl.combat;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.passive.FishEntity;
@@ -12,6 +13,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import wtf.vexance.Vexance;
 import wtf.vexance.combat.CombatHelper;
 import wtf.vexance.combat.CritBrain;
 import wtf.vexance.combat.CritClock;
@@ -24,7 +26,6 @@ import wtf.vexance.helpers.combat.ShardSecretRotationHelper;
 import wtf.vexance.modules.Module;
 import wtf.vexance.modules.Setting;
 import wtf.vexance.modules.impl.player.MissDetector;
-import wtf.vexance.modules.impl.world.FakePlayerEntity;
 
 public final class Aura extends Module {
     public static final Aura instance = new Aura();
@@ -45,6 +46,10 @@ public final class Aura extends Module {
     private final Setting cursorAim;
 
     private LivingEntity target;
+
+    public LivingEntity getCurrentTarget() {
+        return target;
+    }
     private LivingEntity previousTarget;
     private final TargetLock targetLock = new TargetLock(140, 40.0D);
     private boolean wasEnabled;
@@ -78,6 +83,11 @@ public final class Aura extends Module {
     private float grimOverYaw;
     private float grimOverPitch;
 
+    private final SpookyTimeEngine spookyTimeEngine = new SpookyTimeEngine();
+    private LivingEntity spookyTimeLastTarget;
+    private ClientPlayerEntity spookyTimeLastPlayer;
+    private int spookyTimeLastTick = -1;
+
     private LivingEntity serverTarget;
     private float serverYaw;
     private float serverPitch;
@@ -90,7 +100,7 @@ public final class Aura extends Module {
     private Aura() {
         super(0, "Aura", "Бьёт цели рядом и держит ротацию под сервер", 0xE64C, false,
             Setting.choice("Ротация", "Обычная", "Обычная", "Плавная", "Shard", "ShardSecret", "Grim",
-                "FT/RW", "Нейро"),
+                "FT/RW", "Нейро", "SpookyTime"),
             Setting.slider("Радиус", 0.1F, 6.0F, 0.05F, 3.0F, ""),
             Setting.check("Коррекция движения", true),
             Setting.check("Игроки", true),
@@ -175,7 +185,8 @@ public final class Aura extends Module {
 
     @Override
     public void preTick(MinecraftClient client) {
-        boolean neuro = "Нейро".equals(rotationMode.selected.get(0));
+        boolean neuro = Vexance.neuroAuraEnabled
+            && "Нейро".equals(rotationMode.selected.get(0));
         NeuroAura.setVisible(enabled && neuro);
 
         if (!enabled || mc.player == null || mc.world == null) {
@@ -327,7 +338,14 @@ public final class Aura extends Module {
             case "ShardSecret" -> shardSecretRotation(aim);
             case "Grim" -> grimRotation(target, aimPoint);
             case "FT/RW" -> serverRotation(target, aimPoint);
-            case "Нейро" -> NeuroAura.step(target);
+            case "Нейро" -> {
+                if (Vexance.neuroAuraEnabled) {
+                    NeuroAura.step(target);
+                } else {
+                    rm.set(yawTarget, pitchTarget);
+                }
+            }
+            case "SpookyTime" -> spookyTimeRotation(target, aimPoint);
         }
     }
 
@@ -366,6 +384,10 @@ public final class Aura extends Module {
             }
             case "Нейро" -> {
                 NeuroAura.reset();
+                rm.smoothReturn(disabling ? 380L : 200L, disabling);
+            }
+            case "SpookyTime" -> {
+                spookyTimeReset();
                 rm.smoothReturn(disabling ? 380L : 200L, disabling);
             }
         }
@@ -715,6 +737,62 @@ public final class Aura extends Module {
         }
     }
 
+    private void spookyTimeRotation(LivingEntity entity, Vec3d aimPoint) {
+        ClientPlayerEntity player = mc.player;
+        if (player == null || entity == null || !entity.isAlive()) {
+            spookyTimeReset();
+            return;
+        }
+
+        RotationManager rm = RotationManager.get();
+
+        if (spookyTimeLastPlayer == player && spookyTimeLastTick == player.age
+            && spookyTimeLastTarget == entity && spookyTimeEngine.isSeeded()) {
+            rm.set(spookyTimeEngine.getYaw(), spookyTimeEngine.getPitch());
+            return;
+        }
+
+        if (spookyTimeLastPlayer != player || spookyTimeLastTarget != entity || !spookyTimeEngine.isSeeded()
+            || player.age < spookyTimeLastTick || player.age - spookyTimeLastTick > 2) {
+            float startYaw;
+            float startPitch;
+            if (rm.isControlling() && rm.hasServerAngle()) {
+                startYaw = rm.serverYaw();
+                startPitch = rm.serverPitch();
+            } else if (rm.isControlling()) {
+                startYaw = rm.getYaw();
+                startPitch = rm.getPitch();
+            } else {
+                startYaw = player.getYaw();
+                startPitch = player.getPitch();
+            }
+            spookyTimeEngine.seed(startYaw, startPitch);
+            spookyTimeLastTarget = entity;
+            spookyTimeLastPlayer = player;
+        }
+        spookyTimeLastTick = player.age;
+
+        if (mc.options != null) {
+            spookyTimeEngine.setMouseSensitivity(mc.options.getMouseSensitivity().getValue());
+        }
+
+        Vec3d eye = player.getEyePos();
+        Box box = entity.getBoundingBox();
+        Vec3d targetDelta = new Vec3d(entity.getX() - entity.lastX, entity.getY() - entity.lastY,
+            entity.getZ() - entity.lastZ);
+        spookyTimeEngine.setMaxDistance(eye.distanceTo(box.getCenter()) + 3.5D);
+        boolean attackLikely = mc.attackCooldown <= 0;
+        spookyTimeEngine.tickUpdate(eye, box, targetDelta, aimPoint, player.isOnGround(), attackLikely);
+        rm.set(spookyTimeEngine.getYaw(), spookyTimeEngine.getPitch());
+    }
+
+    private void spookyTimeReset() {
+        spookyTimeEngine.reset();
+        spookyTimeLastTarget = null;
+        spookyTimeLastPlayer = null;
+        spookyTimeLastTick = -1;
+    }
+
     private static float tanhClamp(float value, float limit) {
         if (limit <= 0.0F) {
             return 0.0F;
@@ -747,7 +825,7 @@ public final class Aura extends Module {
     }
 
     private boolean isValid(LivingEntity entity) {
-        if (entity == null || entity == mc.player || entity instanceof FakePlayerEntity
+        if (entity == null || entity == mc.player
             || !entity.isAlive() || entity.getHealth() <= 0.0F) {
             return false;
         }

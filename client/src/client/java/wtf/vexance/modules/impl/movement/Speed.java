@@ -37,6 +37,15 @@ public final class Speed extends Module {
             Setting.slider("HvH скорость", 5.0F, 15.0F, 0.01F, 7.67F, "б/с"),
             Setting.check("HvH в ауру", false),
             Setting.check("Автопрыжок", true));
+
+        settings.get(1).visibleWhen(() -> settings.get(0).selected.contains(vanillaMode));
+        settings.get(2).visibleWhen(() -> settings.get(0).selected.contains(vanillaMode)
+            || settings.get(0).selected.contains(grimMode));
+        settings.get(3).visibleWhen(() -> settings.get(0).selected.contains(pushMode));
+        settings.get(4).visibleWhen(() -> settings.get(0).selected.contains(pushMode));
+        settings.get(5).visibleWhen(() -> settings.get(0).selected.contains(hvhMode));
+        settings.get(6).visibleWhen(() -> settings.get(0).selected.contains(hvhMode));
+        settings.get(7).visibleWhen(() -> settings.get(0).selected.contains(hvhMode));
     }
 
     @Override

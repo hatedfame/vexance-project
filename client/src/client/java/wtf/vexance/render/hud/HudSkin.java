@@ -7,6 +7,7 @@ import wtf.vexance.render.RenderUtil;
 import wtf.vexance.render.Theme;
 import wtf.vexance.render.Ui;
 import wtf.vexance.render.msdf.Msdf;
+import wtf.vexance.render.shape.ShapePipeline;
 import wtf.vexance.render.msdf.MsdfFont;
 
 public final class HudSkin {
@@ -85,8 +86,28 @@ public final class HudSkin {
         return system() ? (headerHeight + headerGap) * scale : 0.0F;
     }
 
+    public static boolean celestial() {
+        return HudConfig.hudStyle == HudConfig.hudCelestial;
+    }
+
     public static void drawPanel(Matrix4f matrix, float x, float y, float width, float height,
         float round, float fade) {
+        if (celestial()) {
+            float celestialRound = Math.min(round, 10.0F);
+
+            if (HudConfig.blurEnabled) {
+                RenderUtil.drawBlur(matrix, x, y, width, height, celestialRound,
+                    HudConfig.blurStrength);
+            }
+
+            RenderUtil.drawRoundedGradient(matrix, x, y, width, height, celestialRound,
+                Ui.withAlpha(Theme.hudSurfaceTop(), Math.round(165.0F * fade)),
+                Ui.withAlpha(Theme.hudSurfaceBottom(), Math.round(165.0F * fade)));
+            ShapePipeline.outline(matrix, x, y, width, height, celestialRound, 1.2F,
+                Ui.withAlpha(hueShiftedAccent(), Math.round(200.0F * fade)));
+            return;
+        }
+
         if (HudConfig.blurEnabled) {
             RenderUtil.drawBlur(matrix, x, y, width, height, round, HudConfig.blurStrength);
         }
@@ -184,5 +205,78 @@ public final class HudSkin {
         }
 
         return iconFont;
+    }
+
+    private static int hueShiftedAccent() {
+        int accent = Theme.accent();
+        float red = (accent >> 16 & 0xFF) / 255.0F;
+        float green = (accent >> 8 & 0xFF) / 255.0F;
+        float blue = (accent & 0xFF) / 255.0F;
+        float max = Math.max(red, Math.max(green, blue));
+        float min = Math.min(red, Math.min(green, blue));
+        float delta = max - min;
+        float light = (max + min) / 2.0F;
+        float hue = 0.0F;
+        float saturation = 0.0F;
+
+        if (delta > 0.0F) {
+            saturation = delta / (1.0F - Math.abs(2.0F * light - 1.0F));
+
+            if (max == red) {
+                hue = (green - blue) / delta;
+            } else if (max == green) {
+                hue = (blue - red) / delta + 2.0F;
+            } else {
+                hue = (red - green) / delta + 4.0F;
+            }
+
+            hue /= 6.0F;
+            hue -= (float) Math.floor(hue);
+        }
+
+        float shift = ((System.nanoTime() / 1.0E9F * 45.0F) % 360.0F) / 360.0F;
+        float shifted = hue + shift;
+        shifted -= (float) Math.floor(shifted);
+        return hslToRgb(shifted, saturation, light);
+    }
+
+    private static int hslToRgb(float hue, float saturation, float light) {
+        float chroma = (1.0F - Math.abs(2.0F * light - 1.0F)) * saturation;
+        float segment = hue * 6.0F;
+        float middle = chroma * (1.0F - Math.abs(segment % 2.0F - 1.0F));
+        float offset = light - chroma / 2.0F;
+        float red;
+        float green;
+        float blue;
+
+        if (segment < 1.0F) {
+            red = chroma;
+            green = middle;
+            blue = 0.0F;
+        } else if (segment < 2.0F) {
+            red = middle;
+            green = chroma;
+            blue = 0.0F;
+        } else if (segment < 3.0F) {
+            red = 0.0F;
+            green = chroma;
+            blue = middle;
+        } else if (segment < 4.0F) {
+            red = 0.0F;
+            green = middle;
+            blue = chroma;
+        } else if (segment < 5.0F) {
+            red = middle;
+            green = 0.0F;
+            blue = chroma;
+        } else {
+            red = middle;
+            green = 0.0F;
+            blue = chroma;
+        }
+
+        return Math.round((red + offset) * 255.0F) << 16
+            | Math.round((green + offset) * 255.0F) << 8
+            | Math.round((blue + offset) * 255.0F);
     }
 }

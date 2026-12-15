@@ -2,6 +2,7 @@ package wtf.vexance.modules;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.InputUtil;
 
@@ -9,6 +10,7 @@ public final class Setting {
     public enum Type {
         MODES,
         SLIDER,
+        RANGE,
         CHECK,
         TEXT,
         COLOR,
@@ -30,10 +32,13 @@ public final class Setting {
     public String text = "";
     public boolean blockPicker;
     public float number;
+    public float low;
+    public float high;
     public boolean checked;
     public int color;
     public int code;
     public float anim;
+    public Supplier<Boolean> visibleCondition;
 
     private Setting(Type type, String name) {
         this.type = type;
@@ -75,6 +80,28 @@ public final class Setting {
         return setting;
     }
 
+    public static Setting range(String name, float min, float max, float step, float low,
+        float high, String unit) {
+        Setting setting = new Setting(Type.RANGE, name);
+        setting.min = min;
+        setting.max = max;
+        setting.step = step;
+        setting.low = low;
+        setting.high = high;
+        setting.unit = unit;
+        setting.normalizeRange();
+        return setting;
+    }
+
+    public void normalizeRange() {
+        float minimum = Math.min(min, max);
+        float maximum = Math.max(min, max);
+        float clampedLow = Math.max(minimum, Math.min(maximum, low));
+        float clampedHigh = Math.max(minimum, Math.min(maximum, high));
+        low = Math.min(clampedLow, clampedHigh);
+        high = Math.max(clampedLow, clampedHigh);
+    }
+
     public static Setting check(String name, boolean checked) {
         Setting setting = new Setting(Type.CHECK, name);
         setting.checked = checked;
@@ -107,6 +134,15 @@ public final class Setting {
         Setting setting = new Setting(Type.BIND, name);
         setting.code = code;
         return setting;
+    }
+
+    public Setting visibleWhen(Supplier<Boolean> condition) {
+        this.visibleCondition = condition;
+        return this;
+    }
+
+    public boolean isVisible() {
+        return visibleCondition == null || Boolean.TRUE.equals(visibleCondition.get());
     }
 
     public String bindLabel() {

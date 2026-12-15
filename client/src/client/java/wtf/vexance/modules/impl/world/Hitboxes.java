@@ -32,6 +32,8 @@ public final class Hitboxes extends Module {
             Setting.slider("Толщина", 0.5F, 3.0F, 0.1F, 1.2F, null),
             Setting.check("Линии глаз", false),
             Setting.color("Цвет", 0xFF57A6FF));
+
+        settings.get(1).visibleWhen(() -> settings.get(0).checked);
     }
 
     @Override

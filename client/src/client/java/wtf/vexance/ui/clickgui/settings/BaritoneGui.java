@@ -60,6 +60,7 @@ public final class BaritoneGui {
     }
 
     private static float rowHeight(Setting setting) {
-        return setting.type == Setting.Type.SLIDER ? 26.0F : 16.0F;
+        return setting.type == Setting.Type.SLIDER || setting.type == Setting.Type.RANGE
+            ? 26.0F : 16.0F;
     }
 }

@@ -118,6 +118,8 @@ public final class ElytraTarget extends Module {
             Setting.slider("Мин HP", 1.0F, 20.0F, 0.5F, 8.0F, "hp"),
             Setting.check("Выключать при смерти", true));
 
+        settings.get(7).visibleWhen(() -> settings.get(saveModeSetting).checked);
+
         mode = settings.get(modeSetting);
         speed = settings.get(speedSetting);
         distance = settings.get(distanceSetting);

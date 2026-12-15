@@ -27,6 +27,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
 import wtf.vexance.config.HudConfig;
+import wtf.vexance.config.OptimizationConfig;
 import wtf.vexance.render.Batching;
 import wtf.vexance.render.RenderUtil;
 
@@ -285,7 +286,7 @@ public final class KawasePipeline {
             return;
         }
 
-        if (!HudConfig.blurEnabled) {
+        if (!HudConfig.blurEnabled || OptimizationConfig.isBlurSuppressed()) {
             return;
         }
 

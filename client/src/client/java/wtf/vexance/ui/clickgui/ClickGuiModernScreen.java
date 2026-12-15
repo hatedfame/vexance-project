@@ -99,6 +99,7 @@ public class ClickGuiModernScreen extends Screen {
     public float[] railX;
     public float[] topBtnX;
     public final Map<Setting, Float> sliderAnims = new HashMap<>();
+    public final Map<Setting, float[]> rangeAnims = new HashMap<>();
     public final Map<Integer, Float> blurSliderAnims = new HashMap<>();
     public final Map<String, Float> chipAnims = new HashMap<>();
     public float frameDelta;
@@ -121,6 +122,7 @@ public class ClickGuiModernScreen extends Screen {
     public String hexBuffer = "";
 
     public ClickGuiRegion heldSlider;
+    public boolean heldRangeHigh;
     public ClickGuiRegion heldBlur;
     public Setting pickerSetting;
     public float pickerHue;
@@ -358,7 +360,13 @@ public class ClickGuiModernScreen extends Screen {
         }
 
         if (heldSlider != null) {
-            SliderElement.applySettingSlider(heldSlider, lastMouseX);
+            Setting heldSetting = (Setting) heldSlider.owner;
+
+            if (heldSetting.type == Setting.Type.RANGE) {
+                SliderElement.applySettingRange(heldSlider, lastMouseX, heldRangeHigh);
+            } else {
+                SliderElement.applySettingSlider(heldSlider, lastMouseX);
+            }
         } else if (StevePreview.dragging()) {
             StevePreview.drag(lastMouseX, lastMouseY);
         }
@@ -626,6 +634,7 @@ public class ClickGuiModernScreen extends Screen {
     @Override
     public boolean mouseReleased(Click click) {
         heldSlider = null;
+        heldRangeHigh = false;
         heldBlur = null;
         heldPickerSv = null;
         heldPickerHue = null;

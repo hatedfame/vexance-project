@@ -402,7 +402,7 @@ public final class ClickGuiInput {
     }
 
     private void playSettingSound(Setting setting) {
-        if (setting.type == Setting.Type.SLIDER) {
+        if (setting.type == Setting.Type.SLIDER || setting.type == Setting.Type.RANGE) {
             VexanceSounds.guiSlider();
         } else if (setting.type == Setting.Type.BIND) {
             VexanceSounds.guiBind();
@@ -416,6 +416,12 @@ public final class ClickGuiInput {
             case SLIDER -> {
                 gui.heldSlider = region;
                 SliderElement.applySettingSlider(region, mouseX);
+                return true;
+            }
+            case RANGE -> {
+                gui.heldSlider = region;
+                gui.heldRangeHigh = SliderElement.isHighRangeHandle(region, mouseX);
+                SliderElement.applySettingRange(region, mouseX, gui.heldRangeHigh);
                 return true;
             }
             case CHECK -> {

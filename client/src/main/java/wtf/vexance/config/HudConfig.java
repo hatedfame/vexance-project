@@ -34,8 +34,9 @@ public final class HudConfig {
     public static final int hudBase = 0;
     public static final int hudSystem = 1;
     public static final int hudStandard = 2;
+    public static final int hudCelestial = 3;
     public static int hudStyle = hudBase;
-    public static final String[] hudStyleNames = {"Базовый", "System", "Стандартный"};
+    public static final String[] hudStyleNames = {"Базовый", "System", "Стандартный", "Celestial"};
 
     public static final int menuWild = 0;
     public static final int menuBackup = 1;

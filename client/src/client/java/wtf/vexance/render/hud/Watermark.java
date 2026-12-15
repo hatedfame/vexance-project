@@ -8,9 +8,14 @@ import wtf.vexance.render.Motion;
 import wtf.vexance.render.RenderUtil;
 import wtf.vexance.render.Theme;
 import wtf.vexance.render.Ui;
+import wtf.vexance.render.layout.HudDrag;
+import wtf.vexance.render.layout.HudLayout;
+import wtf.vexance.render.layout.HudLayout.Corner;
+import wtf.vexance.render.layout.HudLayout.Slot;
 import wtf.vexance.render.layout.HudScreens;
 import wtf.vexance.render.msdf.Msdf;
 import wtf.vexance.render.msdf.MsdfFont;
+import wtf.vexance.render.shape.ShapePipeline;
 
 public final class Watermark {
     private static final float margin = 10.0F;
@@ -34,6 +39,8 @@ public final class Watermark {
     private static final float coordsGap = 12.0F;
     private static final float labelGap = 4.0F;
     private static final float markGlyphScale = 1.07F;
+    private static final int watermarkDelta = 1;
+    private static final int watermarkMonoton = 2;
 
     private static final int iconGauge = 0xE2FF;
     private static final int iconWifi = 0xE721;
@@ -98,10 +105,15 @@ public final class Watermark {
         infoH = (statIconSize + padVertical * 2.0F) * scale;
 
         float screenWidth = RenderUtil.scaledWidth();
-        x = Math.round((screenWidth - width) / 2.0F);
-        y = margin * scale;
+        float screenHeight = RenderUtil.scaledHeight();
+        HudLayout.installIfAbsent("watermark", Slot.screen(Corner.topCenter, 0.0F, margin));
+        float[] slotPos = HudLayout.resolve("watermark", width, height, screenWidth, screenHeight);
+        x = slotPos[0];
+        y = slotPos[1];
         infoX = Math.round((screenWidth - infoW) / 2.0F);
         infoY = y + height + infoGap * scale;
+        HudLayout.report("watermark", x, y, width, height);
+        HudDrag.click("watermark", WatermarkSettings::toggle);
 
         float ease = Motion.smoothstep(Math.min(1.0F, appear));
         Matrix4f matrix = RenderUtil.projection();
@@ -117,8 +129,16 @@ public final class Watermark {
         float round = height / 2.0F;
         float infoRound = infoH / 2.0F;
 
+        if (HudConfig.watermarkStyle == watermarkDelta) {
+            drawDelta(matrix, scale, ease);
+            return;
+        }
+
         HudSkin.drawPanel(matrix, x, y, width, height, round, ease);
-        HudSkin.drawPanel(matrix, infoX, infoY, infoW, infoH, infoRound, ease);
+
+        if (HudConfig.watermarkStyle != watermarkMonoton) {
+            HudSkin.drawPanel(matrix, infoX, infoY, infoW, infoH, infoRound, ease);
+        }
 
         float centerY = y + height / 2.0F;
         float cursor = x + padL;
@@ -154,7 +174,38 @@ public final class Watermark {
         Ui.text(matrix, textFont, ping, cursor, Ui.textTop(textFont, centerY, statSize * scale),
             statSize * scale, faded(Theme.hudText(), 255.0F, ease));
 
-        drawInfo(matrix, scale, ease);
+        if (HudConfig.watermarkStyle != watermarkMonoton) {
+            drawInfo(matrix, scale, ease);
+        }
+
+        RenderUtil.submit(() -> WatermarkSettings.draw(matrix));
+    }
+
+    private static void drawDelta(Matrix4f matrix, float scale, float ease) {
+        float centerY = y + height / 2.0F;
+        float cursor = x + padLeft * scale;
+        float mark = markSize * scale;
+        drawMark(matrix, cursor, centerY - mark / 2.0F, mark, ease);
+        cursor += mark + brandGap * scale;
+        deltaText(matrix, "vexance", cursor, centerY, nameSize * scale, ease);
+        cursor += Ui.width(textFont, "vexance", nameSize * scale) + brandGap * scale;
+        String nick = nick();
+        deltaText(matrix, nick, cursor, centerY, nickSize * scale, ease);
+        cursor += Ui.width(textFont, nick, nickSize * scale) + brandGap * scale;
+        String fps = String.valueOf(fps());
+        deltaText(matrix, fps, cursor, centerY, statSize * scale, ease);
+        cursor += Ui.width(textFont, fps, statSize * scale) + brandGap * scale;
+        deltaText(matrix, String.valueOf(ping()), cursor, centerY, statSize * scale, ease);
+    }
+
+    private static void deltaText(Matrix4f matrix, String text, float x, float centerY,
+        float size, float ease) {
+        float shadow = HudSkin.scale();
+        float top = Ui.textTop(textFont, centerY, size);
+        Ui.text(matrix, textFont, text, x + shadow, top + shadow, size,
+            Ui.withAlpha(0xFF000000, Math.round(160.0F * ease)));
+        Ui.text(matrix, textFont, text, x, top, size,
+            faded(Theme.hudText(), 255.0F, ease));
     }
 
     private static void drawInfo(Matrix4f matrix, float scale, float ease) {

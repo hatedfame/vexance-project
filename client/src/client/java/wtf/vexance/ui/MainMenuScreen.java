@@ -602,7 +602,7 @@ public class MainMenuScreen extends Screen {
 
         if (photos[index] == null) {
             photos[index] = new ResourceTexture(Identifier.of("vexance",
-                "textures/gui/menu/" + name + ".png"));
+                "textures/system/" + name + ".png"));
         }
 
         return photos[index];

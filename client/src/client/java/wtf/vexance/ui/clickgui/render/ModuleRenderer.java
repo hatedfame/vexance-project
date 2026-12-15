@@ -13,6 +13,7 @@ import wtf.vexance.render.Theme;
 import wtf.vexance.render.Ui;
 import wtf.vexance.ui.clickgui.ClickGuiModernScreen;
 import wtf.vexance.ui.clickgui.ClickGuiStyle;
+import wtf.vexance.ui.clickgui.elements.SliderElement;
 import wtf.vexance.ui.clickgui.elements.ToggleElement;
 import wtf.vexance.ui.clickgui.ClickGuiRegion;
 import static wtf.vexance.ui.clickgui.ClickGuiStyle.*;
@@ -181,6 +182,47 @@ public final class ModuleRenderer {
 
                 boolean active = gui.heldSlider == region || style.pointer(region);
                 slider(matrix, region.x, region.y, region.width, shown, alpha, active);
+            }
+            case RANGE -> {
+                float span = Math.max(0.001F, setting.max - setting.min);
+                float lowFraction = clamp01((setting.low - setting.min) / span);
+                float highFraction = clamp01((setting.high - setting.min) / span);
+                float lowShown;
+                float highShown;
+                float[] previous = gui.rangeAnims.get(setting);
+
+                if (gui.heldSlider == region || previous == null) {
+                    lowShown = lowFraction;
+                    highShown = highFraction;
+                } else {
+                    lowShown = Motion.damp(previous[0], lowFraction, 14.0F, gui.frameDelta);
+                    highShown = Motion.damp(previous[1], highFraction, 14.0F, gui.frameDelta);
+                }
+
+                gui.rangeAnims.put(setting, new float[]{lowShown, highShown});
+
+                style.rtextCenter(matrix, setting.name, region.x, region.y + 5.0F * size, 7.0F,
+                    style.ct(Theme.textColor(), alpha * 0.78F));
+                String value = rangeText(setting);
+                float valueW = Ui.width(gui.textFont, value, 7.0F * size);
+                style.rtextCenter(matrix, value, region.x + region.width - valueW,
+                    region.y + 5.0F * size, 7.0F, style.ct(Theme.textColor(), alpha));
+
+                boolean lowActive;
+                boolean highActive;
+
+                if (gui.heldSlider == region) {
+                    lowActive = !gui.heldRangeHigh;
+                    highActive = gui.heldRangeHigh;
+                } else {
+                    boolean pointerHigh = SliderElement.isHighRangeHandle(region,
+                        gui.lastMouseX);
+                    lowActive = style.pointer(region) && !pointerHigh;
+                    highActive = style.pointer(region) && pointerHigh;
+                }
+
+                rangeSlider(matrix, region.x, region.y, region.width, lowShown, highShown,
+                    alpha, lowActive, highActive);
             }
             case CHECK -> {
                 style.rtextCenter(matrix, setting.name, region.x, region.y + region.height / 2.0F,

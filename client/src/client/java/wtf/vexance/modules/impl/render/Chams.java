@@ -29,6 +29,8 @@ public final class Chams extends Module {
             Setting.slider("Прозрачность", 0.01F, 0.9F, 0.01F, 0.22F, null),
             Setting.slider("Толщина", 0.5F, 3.0F, 0.1F, 1.2F, null),
             Setting.slider("Дистанция", 16.0F, 128.0F, 1.0F, 64.0F, null));
+
+        settings.get(3).visibleWhen(() -> settings.get(2).checked);
     }
 
     @Override

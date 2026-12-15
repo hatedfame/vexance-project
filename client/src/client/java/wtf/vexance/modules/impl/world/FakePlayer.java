@@ -9,7 +9,16 @@ import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.Entity;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -20,6 +29,12 @@ public final class FakePlayer extends Module {
     private static final int walkSetting = 0;
     private static final int jumpSetting = 1;
     private static final int lookSetting = 2;
+    private static final int noKnockbackSetting = 3;
+    private static final int armorSetting = 4;
+    private static final int armorProtectionLevel = 5;
+    private static final int armorUnbreakingLevel = 3;
+    private static final int armorThornsLevel = 1;
+    private static final int armorMendingLevel = 1;
     private static final String name = "FakePlayer";
     private static final double followDistance = 3.0;
     private static final double circleDistance = 2.6;
@@ -31,12 +46,15 @@ public final class FakePlayer extends Module {
     private FakePlayerEntity fakePlayer;
     private PlayerListEntry tabListEntry;
     private ClientWorld activeWorld;
+    private boolean armorShown;
 
     public FakePlayer() {
         super(4, "FakePlayer", "Фейковый игрок для тренировки", 0xE4D4, false,
             Setting.check("Ходит", true),
             Setting.check("Прыгает", true),
-            Setting.check("Смотрит на меня", true));
+            Setting.check("Смотрит на меня", true),
+            Setting.check("Не откидывать", false),
+            Setting.check("Броня", false));
     }
 
     @Override
@@ -55,6 +73,10 @@ public final class FakePlayer extends Module {
 
         if (fakePlayer != null) {
             drive(client.player, fakePlayer);
+
+            if (settings.get(armorSetting).checked != armorShown) {
+                applyArmor();
+            }
         }
     }
 
@@ -70,7 +92,8 @@ public final class FakePlayer extends Module {
         fakePlayer.animateDamage(0.45F);
         Vec3d push = fakePlayer.getEntityPos().subtract(client.player.getEntityPos());
 
-        if (push.horizontalLengthSquared() > 0.0001) {
+        if (!settings.get(noKnockbackSetting).checked
+            && push.horizontalLengthSquared() > 0.0001) {
             push = push.normalize().multiply(knockbackStrength);
             fakePlayer.addVelocity(push.x, 0.16, push.z);
         }
@@ -107,6 +130,7 @@ public final class FakePlayer extends Module {
         created.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, player.getEyePos());
         client.world.addEntity(created);
         fakePlayer = created;
+        applyArmor();
         tabListEntry = new PlayerListEntry(created.getGameProfile(), true);
         tabListEntry.setDisplayName(Text.literal(name));
         activeWorld = client.world;
@@ -161,6 +185,39 @@ public final class FakePlayer extends Module {
 
         fake.forwardSpeed = (float) (directionX * forwardX + directionZ * forwardZ);
         fake.sidewaysSpeed = (float) (directionX * leftX + directionZ * leftZ);
+
+        if (settings.get(noKnockbackSetting).checked) {
+            fake.setVelocity(0.0, fake.getVelocity().y, 0.0);
+        }
+    }
+
+    private void applyArmor() {
+        boolean armor = settings.get(armorSetting).checked;
+        armorShown = armor;
+        fakePlayer.equipStack(EquipmentSlot.HEAD,
+            armor ? enchantedArmor(Items.NETHERITE_HELMET) : ItemStack.EMPTY);
+        fakePlayer.equipStack(EquipmentSlot.CHEST,
+            armor ? enchantedArmor(Items.NETHERITE_CHESTPLATE) : ItemStack.EMPTY);
+        fakePlayer.equipStack(EquipmentSlot.LEGS,
+            armor ? enchantedArmor(Items.NETHERITE_LEGGINGS) : ItemStack.EMPTY);
+        fakePlayer.equipStack(EquipmentSlot.FEET,
+            armor ? enchantedArmor(Items.NETHERITE_BOOTS) : ItemStack.EMPTY);
+    }
+
+    private ItemStack enchantedArmor(Item item) {
+        ItemStack stack = new ItemStack(item);
+        Registry<Enchantment> enchantments = fakePlayer.getEntityWorld().getRegistryManager()
+            .getOrThrow(RegistryKeys.ENCHANTMENT);
+        enchant(stack, enchantments, Enchantments.PROTECTION, armorProtectionLevel);
+        enchant(stack, enchantments, Enchantments.UNBREAKING, armorUnbreakingLevel);
+        enchant(stack, enchantments, Enchantments.THORNS, armorThornsLevel);
+        enchant(stack, enchantments, Enchantments.MENDING, armorMendingLevel);
+        return stack;
+    }
+
+    private void enchant(ItemStack stack, Registry<Enchantment> enchantments,
+        RegistryKey<Enchantment> enchantment, int level) {
+        stack.addEnchantment(enchantments.getEntry(enchantments.get(enchantment)), level);
     }
 
     private void remove(MinecraftClient client) {

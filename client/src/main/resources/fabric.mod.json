@@ -3,9 +3,8 @@
   "id": "vexance",
   "version": "${version}",
   "name": "Vexance Alpha",
-  "description": "Visual client",
+  "description": "Minecraft client designed to win.",
   "authors": [
-    "Anyachkaaaaa",
     "silence"
   ],
   "license": "All-Rights-Reserved",

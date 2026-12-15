@@ -32,6 +32,8 @@ public final class BackTrack extends Module {
             Setting.check("Только игроки", true),
             Setting.check("Показывать копии", true),
             Setting.color("Цвет копий", 0xFF57A6FF));
+
+        settings.get(3).visibleWhen(() -> settings.get(2).checked);
     }
 
     @Override

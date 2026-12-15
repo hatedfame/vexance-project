@@ -50,6 +50,13 @@ public final class Atmosphere extends Module {
             Setting.check("Неон", false),
             Setting.slider("Сила неона", 0.1F, 1.0F, 0.05F, 0.5F, null),
             Setting.color("Цвет неона", 0xFF4EA6FF));
+
+        settings.get(1).visibleWhen(() -> settings.get(0).selected.contains(rain)
+            || settings.get(0).selected.contains(snow));
+        settings.get(3).visibleWhen(() -> settings.get(2).checked);
+        settings.get(5).visibleWhen(() -> settings.get(4).checked);
+        settings.get(7).visibleWhen(() -> settings.get(6).checked);
+        settings.get(8).visibleWhen(() -> settings.get(6).checked);
     }
 
     @Override

@@ -57,6 +57,7 @@ public final class RenderUtil {
     public static void flush(boolean resetFrame) {
         if (resetFrame) {
             Theme.update();
+            Warnings.tickThemeAudit();
             KawasePipeline.beginFrame();
         }
 

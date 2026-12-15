@@ -108,6 +108,11 @@ public final class BaseFinder extends Module {
             Setting.slider("Дальность отрисовки", 32.0F, 512.0F, 16.0F, 256.0F, "блоков"),
             Setting.slider("Мин. дистанция пути", 0.0F, 256.0F, 4.0F, 12.0F, "блоков"),
             Setting.check("Копать если база не видна", false));
+
+        settings.get(6).visibleWhen(() -> settings.get(4).checked);
+        settings.get(7).visibleWhen(() -> settings.get(4).checked);
+        settings.get(9).visibleWhen(() -> settings.get(4).checked);
+        settings.get(10).visibleWhen(() -> settings.get(4).checked);
     }
 
     @Override

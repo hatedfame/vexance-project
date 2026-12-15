@@ -34,6 +34,9 @@ public final class Trail extends Module {
             Setting.slider("Размер", 0.3F, 2.0F, 0.1F, 1.0F, null),
             Setting.slider("Плотность", 0.2F, 3.0F, 0.1F, 1.0F, null),
             Setting.color("Цвет", 0xFF4EA6FF));
+
+        settings.get(2).visibleWhen(() -> settings.get(0).selected.contains("Шаги")
+            || settings.get(0).selected.contains("Искры"));
     }
 
     @Override

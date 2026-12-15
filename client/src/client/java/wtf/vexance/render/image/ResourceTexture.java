@@ -14,6 +14,7 @@ public final class ResourceTexture {
     }
 
     public GpuTextureView texture() {
+        ExternalAssets.ensureRegistered(id);
         AbstractTexture texture = MinecraftClient.getInstance().getTextureManager().getTexture(id);
 
         if (texture == null) {

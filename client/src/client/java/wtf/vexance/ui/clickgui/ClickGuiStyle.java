@@ -309,6 +309,41 @@ public final class ClickGuiStyle {
         }
     }
 
+    public static void rangeSlider(Matrix4f matrix, float x, float y, float width,
+        float lowShown, float highShown, float alpha, boolean lowActive, boolean highActive) {
+        float trackHeight = 4.0F * size;
+        float trackY = y + 15.0F * size;
+        float trackRadius = trackHeight / 2.0F;
+        float knob = 11.0F * size;
+        float lowCenter = knob / 2.0F + lowShown * (width - knob);
+        float highCenter = knob / 2.0F + highShown * (width - knob);
+
+        RenderUtil.drawRoundedRect(matrix, x, trackY, width, trackHeight, trackRadius,
+            Ui.withAlpha(Theme.trackRest(), opaque(alpha)));
+
+        if (highCenter > lowCenter) {
+            RenderUtil.drawRoundedRect(matrix, x + lowCenter, trackY, highCenter - lowCenter,
+                trackHeight, trackRadius,
+                Ui.withAlpha(Theme.valueColor(), opaque(alpha * 0.92F)));
+        }
+
+        float[] centers = {lowCenter, highCenter};
+        boolean[] actives = {lowActive, highActive};
+        float knobY = trackY + trackHeight / 2.0F;
+
+        for (int handle = 0; handle < centers.length; handle++) {
+            RenderUtil.drawCircle(matrix, x + centers[handle], knobY, knob / 2.0F,
+                Ui.withAlpha(Theme.toggleKnobRest(), opaque(alpha)));
+            RenderUtil.drawRing(matrix, x + centers[handle], knobY, knob / 2.0F, size,
+                Ui.withAlpha(0xFF0C0D12, Math.round(90.0F * alpha)));
+
+            if (actives[handle]) {
+                RenderUtil.drawRing(matrix, x + centers[handle], knobY, 8.5F * size, size,
+                    Ui.withAlpha(Theme.accent(), Math.round(70.0F * alpha)));
+            }
+        }
+    }
+
     public static float snapDamp(float current, float target, float speed, float delta) {
         if (Math.abs(target - current) < 0.002F) {
             return target;
@@ -347,6 +382,18 @@ public final class ClickGuiStyle {
         String value = setting.step < 1.0F ? String.format(Locale.ROOT, "%.1f", setting.number)
             : String.valueOf(Math.round(setting.number));
         return setting.unit == null ? value : value + setting.unit;
+    }
+
+    public static String rangeText(Setting setting) {
+        String unit = setting.unit == null || setting.unit.isEmpty() ? ""
+            : " " + setting.unit;
+        return rangeValueText(setting, setting.low) + " – "
+            + rangeValueText(setting, setting.high) + unit;
+    }
+
+    private static String rangeValueText(Setting setting, float value) {
+        return setting.step < 1.0F ? String.format(Locale.ROOT, "%.1f", value)
+            : String.valueOf(Math.round(value));
     }
 
     public static float[] rgbToHsv(int rgb) {
